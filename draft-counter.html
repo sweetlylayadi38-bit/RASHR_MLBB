@@ -1,0 +1,821 @@
+<!doctype html><html lang="id"><head><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8">
+<title>Draft Counter MLBB</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Extra+Condensed:wght@700;800;900&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday game tool, quick to use mid-draft
+   IDEA the in-game draft screen as MLBBDex draws it: navy night, blue side vs red side, gold marks your move
+   PICTURE the draft board: two team panels with ban squares and five tall pick cards, VS between, win estimate bar
+   COLOUR night #06080f, panels #0f1529, blue #3d8bff, red #ff4d5e, gold #f5c451
+   TYPE Saira Extra Condensed italic 900 + Barlow Condensed 700 + Inter
+   LAYOUT laptop: title and tabs, board (sticky in simulator), then picker | explanations; phone: stacked teams, picker, log */
+:root{color-scheme:dark;--bg:#06080f;--ink:#eef2fb;--mute:#97a3c0;--dim:#5b6a8f;--line:#1f2847;--panel:#0f1529;--deep:#0a0f1f;--red:#ff4d5e;--redtext:#ff8590;--blue:#3d8bff;--bluetext:#7cb0ff;--gold:#f5c451;--goldink:#06080f;--redsoft:#1b0e18;--bluesoft:#0b1530;--cut:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));--disp:"Saira Extra Condensed","Barlow Condensed","Arial Narrow",sans-serif;--cond:"Barlow Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(18px,3vw,36px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,.dh,.tabs button,.vs,.tname{font-family:var(--disp);font-style:italic;font-weight:900;text-transform:uppercase;letter-spacing:-.01em;line-height:1}
+h1{font-size:clamp(40px,6vw,68px);margin:0}
+.rule{width:110px;height:4px;margin:14px 0 12px;background:linear-gradient(90deg,var(--gold),transparent)}
+h2{font:700 22px/1.1 var(--cond);text-transform:uppercase;margin:0 0 12px}
+.dh{font-size:clamp(28px,4vw,40px);margin:0 0 6px}
+.meta{color:var(--mute);font-size:15px;margin:0}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.tags span{font-size:13px;padding:2px 8px;background:var(--panel);border:1px solid var(--line)}
+.tabs{display:flex;gap:28px;border-bottom:1px solid var(--line);margin-top:22px}
+.tabs button{font-size:clamp(24px,3.4vw,32px);padding:8px 4px 10px;background:none;border:0;color:var(--dim);border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--gold);border-color:var(--gold)}
+button{font:inherit;color:inherit;cursor:pointer}
+.cut,.slot,.hero,.panel,.spot,.bans,.filters button,.seg,.reset,select,input[type=search],.chip,.btn,.opt,.team,.sugbox,.sug,.pc,.tile,.go{clip-path:var(--cut)}
+.lbl{font:600 13px/1.2 Inter,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.rankpick{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.board{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.side{display:grid;gap:8px;align-content:start;padding:14px;border:2px solid var(--line)}
+.side.enemy{background:linear-gradient(160deg,var(--redsoft),var(--deep))}.side.ally{background:linear-gradient(160deg,var(--bluesoft),var(--deep))}
+.side.on.enemy{border-color:var(--red)}.side.on.ally{border-color:var(--blue)}
+.sidehead{display:flex;justify-content:space-between;align-items:center;font:700 18px/1 var(--cond);text-transform:uppercase;background:none;border:0;padding:0 2px 4px;text-align:left}
+.enemy .sidehead{color:var(--redtext)}.ally .sidehead{color:var(--bluetext)}
+.slot{display:flex;align-items:center;gap:10px;min-height:48px;padding:6px 10px;border:1px solid var(--line);background:var(--panel);text-align:left;width:100%}
+.slot.empty{color:var(--dim);font-size:14px;background:repeating-linear-gradient(135deg,var(--deep) 0 8px,var(--panel) 8px 16px)}
+.slot:hover{border-color:var(--mute)}
+.slot .x{margin-left:auto;color:var(--mute);font-size:18px;line-height:1}
+.badge{flex:none;position:relative;overflow:hidden;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font:700 14px/1 var(--cond);color:#fff;background:var(--rc);box-shadow:0 0 0 2px var(--rc)}
+.badge img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 16%}
+.spot .art{position:absolute;right:0;top:0;height:100%;width:42%;object-fit:cover;object-position:50% 12%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 45%);mask-image:linear-gradient(90deg,transparent,#000 45%)}
+.spot>:not(.art):not(svg){position:relative;max-width:68%}
+.badge.marksman{color:#1d1500}
+.nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{color:var(--mute);font-size:13px}
+.tier{display:inline-block;min-width:26px;text-align:center;padding:1px 5px;font:700 13px/1.35 var(--cond);background:var(--line);color:var(--ink);vertical-align:1px;white-space:nowrap}
+.tier.top{background:var(--gold);color:var(--goldink)}
+.spot{position:relative;display:grid;align-content:center;gap:12px;padding:22px;background:var(--gold);color:var(--goldink);overflow:hidden}
+.spot svg{position:absolute;right:-30px;top:-30px;width:220px;height:220px;opacity:.16;pointer-events:none}
+.spot .lab{font-weight:600;font-size:14px}
+.spot .big{font:italic 900 clamp(44px,6vw,68px)/1 var(--disp);text-transform:uppercase}
+.spot .big .tier{font-size:16px;font-style:normal;vertical-align:middle;margin-left:8px;background:var(--goldink);color:var(--gold)}
+.spot .score{font-size:18px;font-weight:600}
+.spot .alt{font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;padding:3px 9px;background:var(--line);white-space:nowrap}
+.chip.duo{background:var(--bluesoft);color:var(--bluetext)}
+.chip.neg{color:var(--redtext);background:var(--redsoft)}
+.spot .chip,.spot .chip.duo{background:rgba(0,0,0,.12);color:var(--goldink)}
+.bans{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px;padding:10px 14px;background:var(--panel);border:2px solid var(--line)}
+.bans.on{border-color:var(--gold)}
+.bans .sidehead{padding:0;margin-right:4px;color:var(--ink)}
+.banchip{display:flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;border-radius:999px;border:1px solid var(--line);background:var(--deep);font-size:14px;text-decoration:line-through}
+.banchip .badge{width:26px;height:26px;font-size:11px;filter:grayscale(1)}
+.work{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:start}
+.panel{padding:16px;border:1px solid var(--line);background:var(--deep)}
+.seg{display:flex;gap:4px;padding:4px;background:var(--panel);margin-bottom:12px}
+.seg button{flex:1;min-height:40px;border:0;background:none;font:700 17px var(--cond);text-transform:uppercase;color:var(--dim);white-space:nowrap}
+.seg button.on{background:var(--line);color:var(--ink)}
+.seg button.on[data-mode=enemy]{color:var(--redtext)}.seg button.on[data-mode=ally]{color:var(--bluetext)}.seg button.on[data-mode=ban]{color:var(--gold)}
+input[type=search],select{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+input[type=search]:focus,select:focus{outline:none;border-color:var(--gold)}
+input[type=search]{width:100%;margin-bottom:10px}
+select{min-height:44px;padding-right:32px}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.filters button{min-height:36px;padding:4px 12px;border:0;background:var(--panel);font-size:14px;color:var(--ink)}
+.filters button.on{background:var(--gold);color:var(--goldink);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:6px;max-height:440px;overflow-y:auto;padding-right:2px}
+.hero{display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 8px 4px 4px;border:1px solid var(--line);background:var(--panel);text-align:left;font-size:14px}
+.hero:hover:not(:disabled){border-color:var(--gold)}
+.hero:disabled{opacity:.3;cursor:default}
+.hero .badge{width:30px;height:30px;font-size:12px}
+.hero .hn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hero .tier{margin-left:auto;font-size:12px;min-width:22px;padding:0 4px}
+.msg{min-height:20px;font-size:14px;color:var(--redtext);margin:-4px 0 6px}
+.row{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.rk{font:italic 900 22px var(--disp);color:var(--dim)}
+.who{display:flex;align-items:center;gap:10px}
+.bar{grid-column:2/4;height:8px;background:var(--panel);overflow:hidden;display:flex}
+.bar i{display:block;height:100%;background:var(--blue)}
+.bar i.d{background:var(--gold)}
+.bar.neg i{background:var(--red)}
+.row .chips{grid-column:2/4}
+.val{text-align:right;font:700 18px var(--cond);font-variant-numeric:tabular-nums;white-space:nowrap}
+.val.pos{color:var(--bluetext)}.val.neg{color:var(--redtext)}
+.note{color:var(--mute);font-size:14px;margin:4px 0 12px}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin:-4px 0 10px}
+.key i{display:inline-block;width:14px;height:8px;background:var(--blue);margin-right:5px;vertical-align:0}
+.key i.d{background:var(--gold)}
+.reset,.btn{border:1px solid var(--line);background:var(--deep);padding:8px 14px;font-size:14px;color:#bac4da;min-height:40px;display:inline-flex;align-items:center;gap:6px}
+.reset:hover,.btn:hover:not(:disabled){border-color:var(--mute);color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+.foot{color:var(--mute);font-size:13px}
+.foot p{margin:4px 0;max-width:86ch}
+.foot a{color:var(--gold)}
+.dock{display:none}
+.loading{padding:40px 0;color:var(--mute)}
+/* simulator */
+.simtop{background:var(--bg);padding-top:8px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.status{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px 16px;margin-bottom:10px}
+.turn{font:700 22px/1.15 var(--cond);margin-top:2px}
+.turn small{font:500 14px Inter,sans-serif;color:var(--mute)}
+.clock{display:inline-block;margin-left:8px;padding:0 8px;background:var(--gold);color:var(--goldink);font:700 18px/1.4 var(--cond);font-variant-numeric:tabular-nums}
+.clock.low{background:var(--red);color:#fff}
+.bt{color:var(--bluetext)}.rt{color:var(--redtext)}
+.acts{display:flex;flex-wrap:wrap;gap:6px}
+.teams{display:grid;grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr);align-items:stretch}
+.team{padding:12px;border:1px solid var(--line);min-height:200px}
+.team.blue{background:linear-gradient(120deg,#0b1736,var(--deep));border-left:3px solid var(--blue)}
+.team.red{background:linear-gradient(240deg,#2a0f1a,var(--deep));border-right:3px solid var(--red)}
+.team.on.blue{border-color:var(--blue)}.team.on.red{border-color:var(--red)}
+.tname{font-size:clamp(24px,3vw,30px);display:flex;align-items:baseline;gap:8px}
+.tname small{font:600 12px Inter,sans-serif;font-style:normal;color:var(--mute)}
+.blue .tname{color:var(--blue)}.red .tname{color:var(--red);justify-content:flex-end}
+.banrow{display:flex;gap:6px;margin:8px 0 10px}.red .banrow{justify-content:flex-end}
+.bsq{width:32px;height:32px;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line);font:700 12px var(--cond);color:var(--mute);position:relative;overflow:hidden}
+.bsq.cur{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.bsq.f{filter:grayscale(1)}
+.bsq.f::after{content:"";position:absolute;left:-4px;right:-4px;top:50%;height:2px;background:var(--red);transform:rotate(-40deg)}
+.picks{display:flex;gap:8px}.red .picks{flex-direction:row-reverse}
+.pc{flex:1;aspect-ratio:2/3;max-height:150px;position:relative;display:grid;place-items:center;background:repeating-linear-gradient(135deg,var(--deep) 0 9px,#111830 9px 18px);border:1px solid var(--line);overflow:hidden}
+.pc .num{font:italic 900 34px var(--disp);color:#26304f}
+.pc.cur{border:2px solid var(--gold)}
+.pc.f{background:radial-gradient(120% 90% at 50% 20%,color-mix(in srgb,var(--rc) 75%,#fff 10%),color-mix(in srgb,var(--rc) 30%,var(--deep)) 70%)}
+.pc .pi{font:italic 900 clamp(30px,4vw,48px)/1 var(--disp);color:rgba(255,255,255,.88);text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.pc .pimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.bsq img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 16%}
+.bsq.f::after{z-index:1}
+.pc .pn{z-index:1;position:absolute;left:0;right:0;bottom:0;padding:16px 6px 6px;background:linear-gradient(transparent,rgba(0,0,0,.85));font:italic 900 15px/1 var(--disp);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc .pl{position:absolute;top:5px;left:6px;font:700 11px var(--cond);text-transform:uppercase;background:rgba(0,0,0,.45);padding:0 4px}
+.vs{display:grid;place-items:center;font-size:34px;color:var(--gold)}
+.est{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:12px;margin-top:12px}
+.est b{font:700 18px var(--cond);font-variant-numeric:tabular-nums}
+.ebar{position:relative;height:8px;background:var(--red);border-radius:4px;overflow:hidden}
+.ebar i{position:absolute;left:0;top:0;bottom:0;background:var(--blue);transition:width .4s}
+.ebar span{position:absolute;left:50%;top:-2px;bottom:-2px;width:2px;background:#fff;opacity:.7}
+.conf{font-size:13px;color:var(--mute);white-space:nowrap}
+.simwork{display:grid;grid-template-columns:minmax(0,2.6fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:18px}
+.sugbox{padding:10px;border:1px solid var(--line);background:var(--deep);margin-bottom:12px}
+.sugbox .st{font:700 14px var(--cond);text-transform:uppercase;color:var(--gold)}
+.sugbox .st span{font:400 13px Inter,sans-serif;text-transform:none;color:var(--mute)}
+.sugs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.sug{display:flex;gap:8px;align-items:flex-start;text-align:left;padding:8px;border:1px solid var(--line);background:var(--panel)}
+.sug:hover:not(:disabled){border-color:var(--gold)}
+.sug .badge{width:32px;height:32px}
+.sug b{display:flex;justify-content:space-between;gap:6px;font-size:14px}
+.sug b em{font-style:normal;color:var(--bluetext);white-space:nowrap}
+.sug .sub{display:block;font-size:13px;line-height:1.35}
+.skip{margin-left:auto}
+.pickhead{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.frow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.frow .lbl{width:52px}
+.frow .filters{margin:0}
+.tile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border:1px solid var(--line);background:var(--deep);font-size:13px}
+.tile:hover:not(:disabled){border-color:var(--gold)}
+.tile:disabled{opacity:.25;cursor:default}
+.tile .badge{width:40px;height:40px;font-size:15px}
+.tile span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px;max-height:430px;overflow-y:auto}
+.log{list-style:none;margin:0;padding:0}
+.log li{position:relative;padding:0 0 10px 18px;font-size:14px;line-height:1.4}
+.log li::before{content:"";position:absolute;left:0;top:6px;width:8px;height:8px;border-radius:50%;background:var(--blue)}
+.log li.red::before{background:var(--red)}
+.setup{max-width:900px}
+.fmt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0 18px}
+.opt{text-align:left;padding:14px 16px;border:1px solid var(--line);background:var(--panel);display:grid;gap:4px}
+.opt b{font:700 18px var(--cond)}.opt span{font-size:13px;color:var(--mute)}
+.opt.on{border-color:var(--gold);box-shadow:inset 0 3px 0 var(--gold)}
+.setrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:14px 0 6px}
+.setrow .lbl{width:110px}
+.sw{width:52px;height:28px;border-radius:14px;border:0;background:var(--line);position:relative}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}
+.sw[aria-checked=true]{background:var(--gold)}.sw[aria-checked=true]::after{left:27px}
+.go{margin-top:20px;padding:14px 26px;border:0;background:var(--gold);color:var(--goldink);font:italic 900 22px var(--disp);text-transform:uppercase}
+.sumgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.sumgrid h3{font:700 18px var(--cond);text-transform:uppercase;margin:0 0 8px}
+.big2{font:italic 900 44px/1 var(--disp)}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--line);font-size:14px}
+.kv:first-of-type{border-top:0}
+.kv b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.warn{color:var(--redtext);font-size:13px;margin:6px 0 0}
+@media(prefers-reduced-motion:reduce){.ebar i,.sw::after{transition:none}}
+@media(min-width:900px){.simtop{position:sticky;top:env(safe-area-inset-top,0px);z-index:4}}
+@media(max-width:900px){.board{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.spot{grid-column:1/-1;order:-1}.work,.simwork{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.teams{grid-template-columns:minmax(0,1fr)}.vs{font-size:22px;padding:4px 0}.team{min-height:0}.pc{max-height:96px}.pc .pi{font-size:26px}.pc .pn{font-size:12px}.sugs{grid-template-columns:minmax(0,1fr)}.fmt{grid-template-columns:minmax(0,1fr)}.est{grid-template-columns:auto minmax(0,1fr) auto}.conf{grid-column:1/-1}}
+@media(max-width:600px){.board{grid-template-columns:minmax(0,1fr)}.spot{order:0}.side.enemy{order:-1}.tabs{gap:18px}
+body.vc .dock,body.vk .dock{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;align-items:center;gap:10px;padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));background:var(--gold);color:var(--goldink);font-size:14px;font-weight:600}
+.dock b{font:italic 900 20px var(--disp);text-transform:uppercase}
+body.vc,body.vk{padding-bottom:64px}.grid{max-height:360px}.bsq{width:26px;height:26px}.pc .pl{display:none}
+.acts{flex-wrap:nowrap}.acts .btn{padding:6px 9px;font-size:13px;min-height:36px}.team{padding:10px}.picks{gap:5px}.banrow{margin:6px 0 8px}}
+body.vc .dock,body.vk .dock{cursor:pointer}
+.dock .dgo{margin-left:auto;font:700 15px/1 var(--cond);white-space:nowrap}
+.dock>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs{flex-wrap:wrap}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
+/* cek hero: one enemy, its counters at once */
+.kwork{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.2fr);gap:28px;align-items:start}
+#vCek .tgrid{max-height:520px}
+#kgrid .tile{position:relative}
+#kgrid .tile.on{border-color:var(--red);background:var(--redsoft);box-shadow:inset 0 0 0 1px var(--red)}
+#kgrid.pool .tile:not(.own){opacity:.62}
+#kgrid.pool .tile.own{border-color:var(--gold)}
+#kgrid.pool .tile.own::after{content:"✓";position:absolute;top:5px;right:6px;width:18px;height:18px;border-radius:50%;background:var(--gold);color:var(--goldink);font:700 12px/18px Inter,sans-serif;text-align:center}
+.quick{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px}
+.quick .lbl{margin-right:2px}
+.qk{display:flex;align-items:center;gap:6px;min-height:34px;padding:3px 10px 3px 3px;border-radius:999px;border:1px solid var(--line);background:var(--deep);font-size:14px}
+.qk .badge{width:26px;height:26px;font-size:11px}
+.qk:hover{border-color:var(--redtext)}
+.qk.on{border-color:var(--red);background:var(--redsoft)}
+.kacts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.duel{display:grid;grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr);margin-bottom:14px}
+.dc{position:relative;margin:0;height:clamp(240px,25vw,320px);overflow:hidden;clip-path:var(--cut);display:grid;place-items:center;background:radial-gradient(120% 90% at 50% 20%,color-mix(in srgb,var(--rc) 70%,#fff 8%),color-mix(in srgb,var(--rc) 25%,var(--deep)) 70%)}
+.dc.foe{border:2px solid var(--red)}.dc.win{border:2px solid var(--gold)}
+.dc.none{background:repeating-linear-gradient(135deg,var(--deep) 0 9px,#111830 9px 18px)}
+.dc .pi{font:italic 900 60px/1 var(--disp);color:rgba(255,255,255,.85)}
+.dc .dimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 14%}
+.dc::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(4,6,12,.45),transparent 26%,transparent 46%,rgba(4,6,12,.95))}
+.dtag,.dval,.dc figcaption{position:absolute;z-index:1}
+.dtag{top:10px;left:10px;padding:4px 8px;font:700 13px/1 var(--cond);text-transform:uppercase;background:var(--red);color:#fff}
+.win .dtag{background:var(--gold);color:var(--goldink)}
+.dval{top:7px;right:10px;font:italic 900 clamp(26px,3vw,36px)/1 var(--disp);color:var(--gold);text-shadow:0 2px 0 rgba(0,0,0,.6)}
+.dc figcaption{left:0;right:0;bottom:0;padding:10px 12px 12px;display:grid;gap:3px}
+.dc figcaption b{font:italic 900 clamp(26px,3.2vw,40px)/.95 var(--disp);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dc figcaption span{font-size:13px;line-height:1.35;color:#d7deef}
+.dvs{display:grid;place-items:center;font:italic 900 38px var(--disp);color:var(--gold)}
+.kline{margin:0 0 12px;font-size:16px;line-height:1.45}
+.kline .w{color:var(--gold);font-weight:600}.kline .f{color:var(--redtext);font-weight:600}
+.kmine{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 6px}
+.kother{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.kother .chips{margin-top:8px}
+.kback{display:none}
+.kown{font:600 12px Inter,sans-serif;color:var(--bluetext);white-space:nowrap}
+#kres .msg{margin:0 0 8px}
+@media(min-width:901px){#kpick{position:sticky;top:calc(env(safe-area-inset-top,0px) + 14px)}#vCek .tgrid{max-height:max(240px,calc(100vh - 440px))}}
+@media(max-width:900px){.kwork{grid-template-columns:minmax(0,1fr)}.kback{display:inline-flex}}
+@media(max-width:600px){#vCek .tgrid{max-height:300px}.duel{grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr)}.dvs{font-size:26px}.dc{height:232px}.dc figcaption{padding:8px 10px 10px}.dtag{top:8px;left:8px}.dval{right:8px}}
+</style>
+
+<div class="band" style="padding-bottom:0"><div class="wrap">
+  <h1>Draft Counter MLBB</h1>
+  <div class="rule"></div>
+  <p class="meta" id="meta">Memuat data…</p>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tabC" aria-controls="vCounter">Counter</button>
+    <button role="tab" id="tabK" aria-controls="vCek">Cek Hero</button>
+    <button role="tab" id="tabS" aria-controls="vSim">Simulator</button>
+  </div>
+</div></div>
+
+<div id="vCounter">
+<div class="band"><div class="wrap">
+  <div class="rankpick"><label class="lbl" for="rank">Rank kamu</label>
+    <select id="rank">
+      <option value="all">Semua rank</option>
+      <option value="epic">Epic</option>
+      <option value="legend">Legend</option>
+      <option value="mythic">Mythic</option>
+      <option value="honor">Mythical Honor</option>
+      <option value="glory">Mythical Glory</option>
+    </select></div>
+  <div class="board" id="board"><p class="loading">Memuat data hero…</p></div>
+  <div class="bans" id="bans" hidden></div>
+</div></div>
+<div class="band" style="padding-top:0"><div class="wrap work">
+  <section class="panel" aria-label="Pilih hero">
+    <h2>Pilih hero</h2>
+    <div class="seg" id="seg">
+      <button data-mode="enemy">Musuh</button>
+      <button data-mode="ally">Tim kamu</button>
+      <button data-mode="ban">Ban</button>
+    </div>
+    <div class="msg" id="msg" role="status"></div>
+    <input type="search" id="q" placeholder="Cari hero, misal Layla" autocomplete="off">
+    <div class="filters" id="roles"></div>
+    <div class="grid" id="grid"></div>
+  </section>
+  <section aria-label="Rekomendasi" id="rekom">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+      <h2 style="margin:0">Rekomendasi pick</h2>
+      <button class="reset" id="reset">Reset draft</button>
+    </div>
+    <div class="filters" id="lanes"></div>
+    <p class="note" id="recnote"></p>
+    <div class="key"><span><i></i>Counter musuh</span><span><i class="d"></i>Sinergi dengan tim kamu</span></div>
+    <div id="recs"></div>
+    <h2 style="margin-top:28px">Hindari</h2>
+    <p class="note">Hero yang di-counter musuh atau tidak cocok dengan tim kamu.</p>
+    <div id="avoid"></div>
+  </section>
+</div></div>
+</div>
+
+<div id="vCek" hidden>
+<div class="band"><div class="wrap kwork">
+  <section class="panel" aria-label="Pilih hero" id="kpick">
+    <h2>Pilih hero musuh</h2>
+    <div class="seg" id="kseg">
+      <button data-km="foe">Musuh</button>
+      <button data-km="pool">Hero saya <span id="kpn"></span></button>
+    </div>
+    <div id="khelp"></div>
+    <input type="search" id="kq" placeholder="Cari hero, misal Ling" autocomplete="off" aria-label="Cari hero">
+    <div class="filters" id="kroles"></div>
+    <div class="tgrid" id="kgrid"></div>
+  </section>
+  <section aria-label="Counter hero ini" id="kres">
+    <div class="rankpick"><label class="lbl" for="krank">Rank kamu</label>
+      <select id="krank">
+        <option value="all">Semua rank</option>
+        <option value="epic">Epic</option>
+        <option value="legend">Legend</option>
+        <option value="mythic">Mythic</option>
+        <option value="honor">Mythical Honor</option>
+        <option value="glory">Mythical Glory</option>
+      </select></div>
+    <div id="kduel"></div>
+    <div id="kline"></div>
+    <h2 id="kh2" style="margin-top:22px"></h2>
+    <div class="filters" id="klanes"></div>
+    <div class="kmine" id="kmine"></div>
+    <p class="note" id="knote"></p>
+    <div id="klist"></div>
+    <div id="kother"></div>
+    <h2 id="kh3" style="margin-top:28px"></h2>
+    <p class="note" id="kwnote"></p>
+    <div id="kweak"></div>
+  </section>
+</div></div>
+</div>
+
+<div id="vSim" hidden>
+  <div class="band simtop" id="simTop"><div class="wrap" id="simBoard"></div></div>
+  <div class="band" style="padding-top:0"><div class="wrap" id="simBody"></div></div>
+</div>
+
+<div class="band" style="padding-top:0"><div class="wrap foot">
+  <p>Logika simulator diadaptasi dari <a href="https://github.com/achedon12/mlbb">MLBBDex</a> (lisensi MIT) · data arena.rone.dev · gambar hero milik Moonton.</p>
+</div></div>
+
+<div class="dock" id="dock" aria-live="polite"></div>
+
+<script>
+{
+const ROLE={tank:['Tank','#3d6fb6'],fighter:['Fighter','#c2552b'],assassin:['Assassin','#7a3db8'],mage:['Mage','#1f8fa8'],marksman:['Marksman','#e0a81c'],support:['Support','#2f9050']};
+const LANES=[['all','Semua lane'],['Gold Lane','Gold'],['Mid Lane','Mid'],['Exp Lane','Exp'],['Jungle','Jungle'],['Roam','Roam']];
+const RANKNAME={all:'semua rank',epic:'Epic',legend:'Legend',mythic:'Mythic',honor:'Mythical Honor',glory:'Mythical Glory'};
+const MAX={enemy:5,ally:5,ban:10};
+const TEAM={enemy:'Tim musuh',ally:'Tim kamu',ban:'Daftar ban'};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>Math.abs(v).toFixed(1).replace('.',',');
+const pct=v=>(v>0?'+':v<0?'−':'')+num(v)+'%';
+const pts=v=>(v>0?'+':v<0?'−':'')+num(v);
+const ab=n=>{const w=n.replace(/[^A-Za-z0-9 ]/g,' ').trim().split(/\s+/);return (w.length>1?w[0][0]+w[1][0]:n.slice(0,2)).toUpperCase()};
+const role0=h=>ROLE[h.r[0]]?h.r[0]:'fighter';
+const rcol=h=>ROLE[role0(h)][1];
+const pic=(h,cls='')=>`<img class="${cls}" src="hero/${+h.id}.jpg" alt="" loading="lazy" onerror="this.remove()">`;
+const badge=h=>`<span class="badge ${role0(h)}" style="--rc:${rcol(h)}">${esc(ab(h.n))}${pic(h)}</span>`;
+const tier=h=>h.t?`<span class="tier ${h.t[0]==='S'?'top':''}" title="Tier MLBBDex${h.low?', sampel sedikit':''}">${esc(h.t)}${h.low?'*':''}</span>`:'';
+const roleTxt=h=>h.r.map(r=>ROLE[r]?ROLE[r][0]:r).join(' / ');
+const laneTxt=h=>h.l.map(l=>l.replace(' Lane','')).join(', ');
+let D,H,S,G,HOT={},msgT;
+
+const RK=()=>D.ranks[S.rank]||D.ranks.all;
+const st=h=>RK().s[h.id]||[0,0,0];
+const find=(list,id)=>(list||[]).find(p=>p[0]===id);
+// win-rate change (pp) for hero a when facing enemy b, in rank R
+const rel=(a,b,R=RK())=>{let x;
+  if(x=find(R.c[b],a))return x[1];
+  if(x=find(R.b[b],a))return x[1];
+  if(x=find(R.b[a],b))return -x[1];
+  if(x=find(R.c[a],b))return -x[1];
+  return 0};
+// win-rate change (pp) when a and b are on the same team (all ranks)
+const syn=(a,b)=>{const G2=D.duo.g,X=D.duo.x;let x;
+  if(x=find(G2[b],a)||find(X[b],a))return x[1];
+  if(x=find(G2[a],b)||find(X[a],b))return x[1];
+  return 0};
+
+const save=()=>{try{localStorage.setItem('mlbb-draft',JSON.stringify({enemy:S.enemy,ally:S.ally,ban:S.ban,mode:S.mode,lane:S.lane,role:S.role,rank:S.rank}))}catch(e){}};
+const used=()=>new Set([...S.enemy,...S.ally,...S.ban]);
+
+function scored(){
+  const u=used();
+  return D.heroes.filter(h=>!u.has(h.id)&&(S.lane==='all'||h.l.includes(S.lane))).map(h=>{
+    const parts=S.enemy.map(e=>[e,rel(h.id,e),'c']).concat(S.ally.map(a=>[a,syn(h.id,a),'d'])).filter(p=>p[1]!==0);
+    const cs=parts.filter(p=>p[2]==='c').reduce((s,p)=>s+p[1],0),ds=parts.filter(p=>p[2]==='d').reduce((s,p)=>s+p[1],0);
+    return {h,parts,cs,ds,score:cs+ds}});
+}
+const metaSort=(a,b)=>(b.h.ts??-1)-(a.h.ts??-1)||st(b.h)[0]-st(a.h)[0];
+function recs(){
+  const all=scored();
+  if(!S.enemy.length&&!S.ally.length)return {list:all.slice().sort(metaSort).slice(0,8),meta:true,avoid:[]};
+  const pos=all.filter(x=>x.score>0).sort((a,b)=>b.score-a.score||metaSort(a,b));
+  const fill=all.filter(x=>x.score===0&&!x.h.low).sort(metaSort).slice(0,Math.max(0,8-pos.length));
+  const avoid=all.filter(x=>x.score<0).sort((a,b)=>a.score-b.score).slice(0,5);
+  return {list:pos.slice(0,10).concat(fill),meta:false,avoid};
+}
+const partChips=x=>x.parts.map(p=>`<span class="chip ${p[1]<0?'neg':p[2]==='d'?'duo':''}">${pct(p[1])} ${p[2]==='d'?'duo':'vs'} ${esc(H.get(p[0]).n)}</span>`).join('');
+
+function slot(team,id){
+  if(id==null)return `<button class="slot empty" data-mode="${team}">+ Pilih hero</button>`;
+  const h=H.get(id);
+  return `<button class="slot" data-rm="${team}" data-id="${id}" aria-label="Hapus ${esc(h.n)}">${badge(h)}<span><span class="nm">${esc(h.n)}</span> ${tier(h)}<br><span class="sub">${esc(roleTxt(h))}</span></span><span class="x" aria-hidden="true">×</span></button>`;
+}
+function side(team){
+  let s='';for(let i=0;i<5;i++)s+=slot(team,S[team][i]);
+  return `<div class="side ${team} ${S.mode===team?'on':''}"><button class="sidehead" data-mode="${team}"><span>${TEAM[team]}</span><span>${S[team].length}/5</span></button>${s}</div>`;
+}
+function spot(R){
+  const t=R.list[0];
+  const shape=`<svg viewBox="0 0 100 100" aria-hidden="true"><polygon points="50,4 92,28 92,72 50,96 8,72 8,28" fill="none" stroke="currentColor" stroke-width="6"/><polygon points="50,24 74,38 74,62 50,76 26,62 26,38" fill="currentColor"/></svg>`;
+  if(!t)return `<div class="spot">${shape}<div class="lab">Pick terbaik</div><div class="big">—</div><div class="alt">Tidak ada hero tersisa di lane ini.</div></div>`;
+  const alt=R.list.slice(1,3).map(x=>esc(x.h.n)+(R.meta||!x.score?'':' '+pct(x.score))).join(' · ');
+  const lab=R.meta?'Belum ada pick. Hero terkuat menurut tier list':S.enemy.length?'Pick terbaik untuk melawan mereka':'Pick terbaik untuk tim kamu';
+  const sc=R.meta||!t.score?`Win rate ${num(st(t.h)[0])}%`:`${pct(t.score)} total`;
+  return `<div class="spot">${pic(t.h,'art')}<div class="lab">${lab}</div>
+    <div class="big">${esc(t.h.n)}${tier(t.h)}</div>
+    <div class="score">${sc} · ${esc(laneTxt(t.h))}</div>
+    ${t.parts&&t.parts.length?`<div class="chips">${partChips(t)}</div>`:''}
+    ${alt?`<div class="alt">Alternatif: ${alt}</div>`:''}</div>`;
+}
+function rows(list,meta){
+  if(!list.length)return '<p class="note">Belum ada data untuk pilihan ini.</p>';
+  const m=meta?1:Math.max(...list.map(x=>Math.max(Math.abs(x.score),Math.abs(x.cs)+Math.abs(x.ds))),0.1);
+  return list.map((x,i)=>{const neg=x.score<0,w=st(x.h);
+    const bar=meta?`<i style="width:${Math.max(3,x.h.ts??0)}%"></i>`:neg?`<i style="width:${Math.max(3,Math.abs(x.score)/m*100)}%"></i>`:`<i style="width:${Math.max(0,x.cs)/m*100}%"></i><i class="d" style="width:${Math.max(0,x.ds)/m*100}%"></i>`;
+    const v=meta?`${num(w[0])}%`:x.score===0?'meta':pct(x.score);
+    return `<div class="row"><span class="rk">${i+1}</span><span class="who">${badge(x.h)}<span><span class="nm">${esc(x.h.n)}</span> ${tier(x.h)}<br><span class="sub">${esc(roleTxt(x.h))} · WR ${num(w[0])}% · Ban ${num(w[2])}%</span></span></span>
+    <span class="val ${neg?'neg':'pos'}">${v}</span>
+    <span class="bar ${neg?'neg':''}">${bar}</span>
+    ${x.parts&&x.parts.length?`<span class="chips">${partChips(x)}</span>`:''}</div>`}).join('');
+}
+function render(){
+  const R=recs(),u=used(),t=R.list[0];
+  $('rank').value=S.rank;
+  $('board').innerHTML=side('enemy')+spot(R)+side('ally');
+  const b=$('bans');b.hidden=false;b.className='bans'+(S.mode==='ban'?' on':'');
+  b.innerHTML=`<button class="sidehead" data-mode="ban">Ban ${S.ban.length}/10</button>`+(S.ban.length?S.ban.map(id=>{const h=H.get(id);return `<button class="banchip" data-rm="ban" data-id="${id}" aria-label="Hapus ban ${esc(h.n)}">${badge(h)}${esc(h.n)}</button>`}).join(''):'<span class="sub">Hero yang di-ban tidak akan direkomendasikan.</span>');
+  document.querySelectorAll('#seg button').forEach(x=>x.classList.toggle('on',x.dataset.mode===S.mode));
+  $('roles').innerHTML=[['all','Semua']].concat(Object.entries(ROLE).map(([k,v])=>[k,v[0]])).map(([k,v])=>`<button data-role="${k}" class="${S.role===k?'on':''}">${v}</button>`).join('');
+  const q=S.q.toLowerCase().replace(/[^a-z0-9]/g,'');
+  $('grid').innerHTML=D.heroes.filter(h=>(S.role==='all'||h.r.includes(S.role))&&(!q||h.n.toLowerCase().replace(/[^a-z0-9]/g,'').includes(q))).map(h=>`<button class="hero" data-add="${h.id}" ${u.has(h.id)?'disabled':''}>${badge(h)}<span class="hn">${esc(h.n)}</span>${tier(h)}</button>`).join('')||'<p class="note">Hero tidak ditemukan.</p>';
+  $('lanes').innerHTML=LANES.map(([k,v])=>`<button data-lane="${k}" class="${S.lane===k?'on':''}">${v}</button>`).join('');
+  $('recnote').textContent=R.meta?'Pilih hero musuh atau tim kamu untuk melihat rekomendasi. Sementara ini, urutan dari tier list:':`Rank ${RANKNAME[S.rank]}. Diurutkan dari skor counter + sinergi. "meta" = tidak ada data matchup, diisi hero dengan tier tertinggi.`;
+  $('recs').innerHTML=rows(R.list,R.meta);
+  $('avoid').innerHTML=R.meta?'<p class="note">Muncul setelah kamu memilih hero.</p>':rows(R.avoid,false);
+  $('dock').innerHTML=t?`<span>Pick terbaik</span><b>${esc(t.h.n)}</b><span>${R.meta||!t.score?(t.h.t?'Tier '+esc(t.h.t):''):pct(t.score)}</span><span class="dgo">Lihat ↓</span>`:'';
+  save();
+}
+const say=t=>{$('msg').textContent=t;clearTimeout(msgT);msgT=setTimeout(()=>$('msg').textContent='',2500)};
+
+/* ---------- simulator (rules adapted from MLBBDex lib/draft-simulation.ts, MIT) ---------- */
+const SL=['Gold','Jungle','Mid','Exp','Roam'];
+const LN={'Gold Lane':'Gold','Jungle':'Jungle','Mid Lane':'Mid','Exp Lane':'Exp','Roam':'Roam'};
+const SLNAME={Gold:'Gold Lane',Jungle:'Jungle',Mid:'Mid Lane',Exp:'EXP Lane',Roam:'Roam'};
+const RB={epic:3,legend:4,mythic:5,honor:5,glory:5};
+const SRANKS=['epic','legend','mythic','honor','glory'];
+const PO=[['blue',1],['red',2],['blue',2],['red',2],['blue',2],['red',1]];
+const SIDE={blue:'Tim Biru',red:'Tim Merah'};
+const DEF={format:'ranked',rank:'mythic',control:'blue',bot:true,timer:'off'};
+const DELAY=matchMedia('(prefers-reduced-motion: reduce)').matches?120:550;
+let botT=null,clockI=null,TC={},MC={};
+const nBans=s=>s.format==='tournament'?5:RB[s.rank];
+function turns(){const s=G.set,k=s.format+s.rank;if(TC[k])return TC[k];
+  const n=nBans(s),steps=(s.format==='ranked'?[{side:'both',action:'ban',count:n}]:Array.from({length:2*n},(_,i)=>({side:i%2?'red':'blue',action:'ban',count:1}))).concat(PO.map(([side,count])=>({side,action:'pick',count})));
+  const out=[],cnt={blue:{ban:0,pick:0},red:{ban:0,pick:0}};
+  steps.forEach((x,step)=>{for(const side of x.side==='both'?['blue','red']:[x.side])for(let k2=0;k2<x.count;k2++)out.push({index:out.length,step,side,action:x.action,simul:x.side==='both',number:++cnt[side][x.action]})});
+  return TC[k]=out}
+function stateOf(T,C){const bans={blue:[],red:[]},picks={blue:[],red:[]};C.forEach((c,i)=>{const t=T[i];if(!t)return;t.action==='ban'?bans[t.side].push(c):c!=null&&picks[t.side].push(c)});return {cur:T[C.length]||null,bans,picks}}
+function unavail(T,C,t){const out=new Set();for(let i=0;i<Math.min(t.index,C.length);i++){const c=C[i],u=T[i];if(c==null||!u)continue;
+  const blind=u.action==='ban'&&t.simul&&u.simul&&u.step===t.step&&u.side!==t.side;if(!blind)out.add(c)}return out}
+const who=t=>!G.set.bot||G.set.control==='both'?'player':t.side===G.set.control?'player':'bot';
+function seeded(seed){let a=seed>>>0;return()=>{a=(a+0x6d2b79f5)>>>0;let t=a;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return((t^(t>>>14))>>>0)/4294967296}}
+const trand=(seed,i)=>seeded(seed^Math.imul(i+1,0x9e3779b1));
+function assign(team){const best={ch:[],f:-1,c:1/0},cur=[],usedL=new Set();
+  const go=(i,f,c)=>{if(i===team.length){if(f>best.f||(f===best.f&&c<best.c))Object.assign(best,{ch:[...cur],f,c});return}
+    team[i].L.forEach((l,k)=>{if(!usedL.has(l)){usedL.add(l);cur.push(l);go(i+1,f+1,c+k);usedL.delete(l);cur.pop()}});cur.push(null);go(i+1,f,c);cur.pop()};
+  go(0,0,0);const lanes={},extra=[];team.forEach((h,i)=>{const l=best.ch[i];l?lanes[l]=h.id:extra.push(h.id)});return {lanes,extra,missing:SL.filter(l=>!lanes[l])}}
+const SR=()=>D.ranks[G.set.rank]||D.ranks.all;
+const rate=id=>(SR().s[id]||[50])[0];
+const sum=a=>a.reduce((x,y)=>x+y,0);
+function teamScore(ids){const hs=ids.map(i=>H.get(i)),pairs=[];
+  ids.forEach((a,i)=>{for(const b of ids.slice(i+1)){const v=syn(a,b);if(v>0)pairs.push({a,b,v})}});
+  const asg=assign(hs),noTank=hs.length>=3&&!hs.some(h=>h.r.includes('tank'));
+  return {ids,asg,strength:sum(ids.map(i=>rate(i)-50)),synergy:sum(pairs.map(p=>p.v)),pairs,composition:-(4*asg.extra.length+1.5*noTank),noTank}}
+function estimate(blue,red){const both=new Set(blue.filter(x=>red.includes(x)));
+  const b=teamScore(blue.filter(x=>!both.has(x))),r=teamScore(red.filter(x=>!both.has(x))),duels=[];
+  for(const x of b.ids)for(const y of r.ids){const v=rel(x,y,SR());if(v)duels.push({b:x,r:y,v})}
+  const f={strength:(b.strength-r.strength)*.5,counters:sum(duels.map(d=>d.v))*.5,synergy:(b.synergy-r.synergy)*.5,composition:b.composition-r.composition};
+  const edge=sum(Object.values(f)),p=1/(1+Math.exp(-.04*edge)),m=Math.min(.75,Math.max(.25,p)),c=b.ids.length+r.ids.length;
+  return {blue:m,red:1-m,edge,f,teams:{blue:b,red:r},duels:duels.sort((x,y)=>Math.abs(y.v)-Math.abs(x.v)),conf:['rendah','sedang','tinggi'][c<4?0:c<8?1:2]}}
+function metaOf(){const k=G.set.rank;if(MC[k])return MC[k];const R=SR();
+  return MC[k]=D.heroes.filter(h=>!h.low&&R.s[h.id]).sort((a,b)=>R.s[b.id][2]-R.s[a.id][2]||R.s[b.id][0]-R.s[a.id][0]).slice(0,30)}
+function banCands(T,C,t){const ex=unavail(T,C,t),R=SR();return metaOf().filter(h=>!ex.has(h.id)).slice(0,3).map(h=>({id:h.id,why:{type:'meta',br:R.s[h.id][2],wr:R.s[h.id][0]}}))}
+function botPicks(T,C,t,noise){const s=stateOf(T,C),allies=s.picks[t.side],enemies=s.picks[t.side==='blue'?'red':'blue'],ex=unavail(T,C,t);
+  const team=allies.map(i=>H.get(i)),before=5-assign(team).missing.length,R=SR();
+  const sc=D.heroes.filter(h=>!ex.has(h.id)).map(h=>{const asg=assign([...team,h]),fills=5-asg.missing.length>before,lane=SL.find(l=>asg.lanes[l]===h.id)||null;
+    let counter=0,suff=0,duo=0;const tg=[],pt=[];
+    enemies.forEach(e=>{const v=rel(h.id,e,R);if(v>0){counter+=v;tg.push([e,v])}else suff+=v});
+    allies.forEach(a=>{const v=syn(h.id,a);if(v>0){duo+=v;pt.push([a,v])}});
+    const wr=rate(h.id),score=counter+suff+duo+(wr-50)*.5+(noise?noise()*.3:0);
+    const why=counter>0&&counter>=duo?{type:'counter',list:tg}:duo>0?{type:'duo',list:pt}:wr>=50?{type:'strength',wr}:{type:'lane'};
+    why.lane=lane;return {id:h.id,fills,score,why}});
+  return (sc.some(x=>x.fills)?sc.filter(x=>x.fills):sc).sort((a,b)=>b.score-a.score)}
+function timeoutMove(T,C,t){if(t.action==='ban')return {id:null,why:{type:'timeout'}};
+  const ex=unavail(T,C,t),team=stateOf(T,C).picks[t.side].map(i=>H.get(i)),miss=assign(team).missing.length;
+  const free=D.heroes.filter(h=>!ex.has(h.id)),good=free.filter(h=>assign([...team,h]).missing.length<miss),pool=good.length?good:free;
+  const h=pool[Math.floor(trand(G.seed,t.index)()*pool.length)],asg=assign([...team,h]);
+  return {id:h.id,why:{type:'random',lane:SL.find(l=>asg.lanes[l]===h.id)||null}}}
+function botMove(T,C){const t=T[C.length],rnd=trand(G.seed,t.index);
+  if(t.action==='ban'){const c=banCands(T,C,t);if(!c.length)return {id:null,why:{type:'timeout'}};const r=rnd();return c[Math.min(c.length-1,r<.6?0:r<.85?1:2)]}
+  return botPicks(T,C,t,rnd)[0]||timeoutMove(T,C,t)}
+function pickSugs(T,C,t){const s=stateOf(T,C),mine=s.picks[t.side],ex=unavail(T,C,t),R=SR(),now=estimate(s.picks.blue,s.picks.red);
+  const pv=e=>t.side==='blue'?e.blue:e.red,team=mine.map(i=>H.get(i)),before=5-assign(team).missing.length,foes=s.picks[t.side==='blue'?'red':'blue'];
+  const all=D.heroes.filter(h=>!ex.has(h.id)).map(h=>{const nb=t.side==='blue'?[...s.picks.blue,h.id]:s.picks.blue,nr=t.side==='red'?[...s.picks.red,h.id]:s.picks.red;
+    const e=estimate(nb,nr),asg=assign([...team,h]);return {h,e,edge:t.side==='blue'?e.edge:-e.edge,fills:5-asg.missing.length>before,lane:SL.find(l=>asg.lanes[l]===h.id)||null}});
+  return (all.some(x=>x.fills)?all.filter(x=>x.fills):all).sort((a,b)=>b.edge-a.edge||a.h.n.localeCompare(b.h.n)).slice(0,3).map(x=>{
+    const ctr=foes.map(f=>[f,rel(x.h.id,f,R)]).filter(p=>p[1]>0),duo=mine.map(a=>[a,syn(x.h.id,a)]).filter(p=>p[1]>0),why=[`${num(rate(x.h.id))}% menang di rank`];
+    if(ctr.length)why.push('vs '+ctr.map(p=>esc(H.get(p[0]).n)+' '+pts(p[1])).join(', '));
+    if(duo.length)why.push('duo '+duo.map(p=>esc(H.get(p[0]).n)+' '+pts(p[1])).join(', '));
+    if(x.h.r.includes('tank')&&mine.length&&!team.some(h=>h.r.includes('tank')))why.push('tim belum punya tank');
+    return {h:x.h,delta:(pv(x.e)-pv(now))*100,lane:x.lane,why:why.slice(0,2).join(' · ')}})}
+const whyTxt=(w,t)=>{const L=w.lane?` (${SLNAME[w.lane]})`:'';
+  if(w.type==='meta')return `ban ${num(w.br)}%, menang ${num(w.wr)}% di rank ini`;
+  if(w.type==='counter')return `${L}: melawan ${w.list.map(p=>esc(H.get(p[0]).n)+' ('+pts(p[1])+' poin)').join(', ')}`;
+  if(w.type==='duo')return `${L}: duo dengan ${w.list.map(p=>esc(H.get(p[0]).n)+' ('+pts(p[1])+' poin)').join(', ')}`;
+  if(w.type==='strength')return `${L}: menang ${num(w.wr)}% di rank ini`;
+  if(w.type==='random')return `${L}: waktu habis, diambil acak`;
+  return L?`${L}: mengisi lane yang kosong`:''};
+function saveSim(){try{localStorage.setItem('mlbb-sim',JSON.stringify(G))}catch(e){}}
+function stopClock(){clearInterval(clockI);clockI=null}
+function startClock(t){stopClock();if(G.set.timer==='off'||who(t)!=='player'){G.dl=null;return}
+  const secs=G.set.timer==='30'?30:t.action==='ban'?25:30;if(G.dlTurn!==t.index||!G.dl){G.dl=Date.now()+secs*1000;G.dlTurn=t.index}
+  clockI=setInterval(()=>{const left=Math.max(0,Math.ceil((G.dl-Date.now())/1000)),el=$('sClock');if(el){el.textContent=left+' dtk';el.classList.toggle('low',left<=5)}
+    if(left<=0){stopClock();const T=turns(),m=timeoutMove(T,G.C,T[G.C.length]);G.C.push(m.id);G.why.push(m.why);G.dl=null;advance(false)}},250)}
+function advance(sync){clearTimeout(botT);const T=turns(),t=T[G.C.length];
+  if(G.phase!=='draft'||!t){stopClock();simRender();saveSim();return}
+  if(who(t)==='bot'){stopClock();if(sync){const m=botMove(T,G.C);G.C.push(m.id);G.why.push(m.why);return advance(true)}
+    simRender();botT=setTimeout(()=>{const m=botMove(T,G.C);G.C.push(m.id);G.why.push(m.why);advance(false)},DELAY);return}
+  startClock(t);simRender();saveSim()}
+function play(id){const T=turns(),t=T[G.C.length];if(!t||who(t)!=='player'||G.busy)return;
+  if(id==null&&t.action!=='ban')return;if(id!=null&&unavail(T,G.C,t).has(id))return;
+  G.C.push(id);G.why.push({type:'player'});G.dl=null;advance(false)}
+function newDraft(){clearTimeout(botT);G.seed=1+Math.floor(Math.random()*2147483646);G.C=[];G.why=[];G.dl=null;G.example=false;G.phase='draft';advance(false)}
+const hidden=(T,i)=>{const t=T[i];if(!t||t.action!=='ban'||!t.simul||G.set.control==='both'||!G.set.bot||t.side===G.set.control)return false;
+  const last=T.filter(u=>u.step===t.step).pop().index;return G.C.length<=last};
+
+function teamHTML(side,T,s,cur,ests){const mine=G.set.control===side||G.set.control==='both'||!G.set.bot;
+  const lab=G.set.control==='both'||!G.set.bot?'':mine?'Anda':'bot';
+  const bi=T.filter(t=>t.side===side&&t.action==='ban');
+  const bans=bi.map(t=>{const i=t.index,on=cur&&cur.index===i;if(i>=G.C.length)return `<span class="bsq ${on?'cur':''}"></span>`;
+    if(hidden(T,i))return `<span class="bsq" title="Tersembunyi sampai ronde ban selesai">?</span>`;
+    const id=G.C[i];if(id==null)return `<span class="bsq" title="Ban kosong">—</span>`;const h=H.get(id);
+    return `<span class="bsq f" style="background:${rcol(h)};color:#fff" title="Ban: ${esc(h.n)}">${esc(ab(h.n))}${pic(h)}</span>`}).join('');
+  const pi=T.filter(t=>t.side===side&&t.action==='pick'),lanes=ests.teams[side].asg.lanes,laneOf=id=>SL.find(l=>lanes[l]===id);
+  const cards=pi.map(t=>{const i=t.index,on=cur&&cur.index===i;if(i>=G.C.length)return `<div class="pc ${on?'cur':''}"><span class="num">${t.number}</span></div>`;
+    const h=H.get(G.C[i]),l=laneOf(h.id);return `<div class="pc f" style="--rc:${rcol(h)}" title="${esc(h.n)}">${l?`<span class="pl">${l}</span>`:''}<span class="pi">${esc(ab(h.n))}</span>${pic(h,'pimg')}<span class="pn">${esc(h.n)}</span></div>`}).join('');
+  return `<section class="team ${side} ${cur&&cur.side===side?'on':''}"><div class="tname">${side==='red'&&lab?`<small>${lab}</small>`:''}${SIDE[side]}${side==='blue'&&lab?` <small>${lab}</small>`:''}</div><div class="banrow">${bans}</div><div class="picks">${cards}</div></section>`}
+
+function setupHTML(){const s=G.set,n=s.format==='tournament'?5:RB[s.rank];
+  const ch=(k,v,t)=>`<button class="${s[k]===v?'on':''}" data-sk="${k}" data-sv="${v}">${t}</button>`;
+  return `<div class="setup"><h2 class="dh">Pengaturan draft</h2><p class="note">Main draft penuh, ban lalu pick, melawan bot yang memakai data counter dan duo di rank pilihanmu.</p>
+  <div class="lbl">Format</div><div class="fmt">
+   <button class="opt ${s.format==='ranked'?'on':''}" data-sk="format" data-sv="ranked"><b>Permainan berperingkat</b><span>Ban serentak, ${RB[s.rank]} per tim di rank ini, lalu pick 1-2-2-2-2-1.</span></button>
+   <button class="opt ${s.format==='tournament'?'on':''}" data-sk="format" data-sv="tournament"><b>Turnamen (MPL, seri M)</b><span>5 ban per tim bergantian, biru duluan, lalu pick 1-2-2-2-2-1.</span></button></div>
+  <div class="setrow"><span class="lbl">Rank data</span><div class="filters" style="margin:0">${SRANKS.map(r=>ch('rank',r,RANKNAME[r])).join('')}</div></div>
+  <p class="sub">${s.format==='ranked'?`Di ranked, rank juga menentukan jumlah ban: ${n} per tim.`:'Di turnamen, rank hanya memilih data counter dan duo.'}</p>
+  <div class="setrow"><span class="lbl">Sisi kamu</span><div class="filters" style="margin:0">${ch('control','blue','Biru')}${ch('control','red','Merah')}${ch('control','both','Keduanya')}</div></div>
+  <div class="setrow"><span class="lbl">Lawan bot</span><button class="sw" role="switch" aria-checked="${s.bot}" aria-label="Lawan bot" data-sk="bot" data-sv="${!s.bot}"></button></div>
+  <p class="sub">Bot memainkan sisi lawan dan menjelaskan setiap pilihannya.</p>
+  <div class="setrow"><span class="lbl">Timer</span><div class="filters" style="margin:0">${ch('timer','off','Tanpa')}${ch('timer','30','30 dtk')}${ch('timer','game','Seperti game (25 / 30 dtk)')}</div></div>
+  <p class="sub">Kalau waktu habis, ban dibiarkan kosong dan pick diambil acak, seperti di game.</p>
+  <button class="go" id="sGo">▶ Mulai draft</button></div>`}
+
+function simRender(){
+  if(G.phase==='setup'){$('simTop').hidden=true;$('simBody').innerHTML=setupHTML();return}
+  $('simTop').hidden=false;
+  const T=turns(),s=stateOf(T,G.C),cur=s.cur,e=estimate(s.picks.blue,s.picks.red),mine=cur&&who(cur)==='player';
+  const fmt=G.set.format==='ranked'?'Permainan berperingkat':'Turnamen';
+  const turnTxt=cur?`<b class="${cur.side==='blue'?'bt':'rt'}">${SIDE[cur.side]}</b> · ${cur.action==='ban'?'ban':'pick'} ${cur.number} dari ${cur.action==='ban'?nBans(G.set):5} <small>(${mine?'giliranmu':'bot memilih…'})</small>${mine&&G.set.timer!=='off'?`<span class="clock" id="sClock">${G.dl?Math.max(0,Math.ceil((G.dl-Date.now())/1000)):''} dtk</span>`:''}`:'Draft selesai';
+  const subTxt=!cur?'Lihat hasil perkiraan dan duel di bawah.':cur.action==='ban'?(cur.simul?'Ban serentak: ban tim lain baru terlihat di akhir ronde, dan hero yang sama boleh di-ban kedua tim.':'Ban bergantian, biru duluan.'):'Pick 1-2-2-2-2-1. Hero yang sudah di-ban atau dipilih tidak bisa diambil lagi.';
+  const canUndo=G.C.some((c,i)=>who(T[i])==='player');
+  $('simBoard').innerHTML=`<div class="status"><div><div class="lbl">${fmt} · ${RANKNAME[G.set.rank]}</div><div class="turn">${turnTxt}</div><div class="sub">${subTxt}</div></div>
+   <div class="acts"><button class="btn" id="sUndo" ${canUndo?'':'disabled'}>↶ Batalkan</button><button class="btn" id="sNew">↻ Mulai lagi</button><button class="btn" id="sSet">⚙ Pengaturan</button></div></div>
+   <div class="teams">${teamHTML('blue',T,s,cur,e)}<div class="vs">VS</div>${teamHTML('red',T,s,cur,e)}</div>
+   <div class="est"><b class="bt">${Math.round(e.blue*100)}%</b><div class="ebar" role="img" aria-label="Perkiraan peluang menang biru ${Math.round(e.blue*100)} persen"><i style="width:${e.blue*100}%"></i><span></span></div><b class="rt">${Math.round(e.red*100)}%</b><span class="conf">Perkiraan · keyakinan ${e.conf}</span></div>`;
+  const log=G.why.map((w,i)=>({w,t:T[i],id:G.C[i]})).filter(x=>x.w.type!=='player'&&!hidden(T,x.t.index)).reverse();
+  const logHTML=`<h2>Pilihan dijelaskan</h2><p class="note">Setiap pilihan bot, dan yang diambil timer, dengan alasannya.</p>`+(log.length?`<ul class="log">${log.map(x=>{const h=x.id!=null?H.get(x.id):null;
+    return `<li class="${x.t.side}"><b>${SIDE[x.t.side]}</b> · ${x.t.action==='ban'?(h?`melarang ${esc(h.n)}`:'ban kosong'):`memilih ${esc(h.n)}`}${h&&x.t.action==='ban'?': ':''}${x.w.type==='timeout'?(h?'':' (waktu habis)'):whyTxt(x.w,x.t)}</li>`}).join('')}</ul>`:'<p class="note">Belum ada pilihan untuk dijelaskan.</p>');
+  let left;
+  if(!cur){const me=G.set.control==='red'?'red':'blue',fx=[['Kekuatan hero','strength'],['Duel antar tim','counters'],['Duo','synergy'],['Komposisi','composition']];
+    const warn=side=>{const tm=e.teams[side],w=[];if(tm.asg.extra.length)w.push(`Lane ganda: ${tm.asg.extra.map(i=>esc(H.get(i).n)).join(', ')}`);if(tm.noTank)w.push('Tanpa tank');return w.length?`<p class="warn">${w.join(' · ')}</p>`:''};
+    const lanes=side=>SL.map(l=>{const id=e.teams[side].asg.lanes[l];return `<div class="kv"><span>${SLNAME[l]}</span><b>${id?esc(H.get(id).n):'—'}</b></div>`}).join('')+warn(side);
+    left=`<div class="sumgrid">
+     <div class="panel"><h3>Hasil perkiraan</h3><div class="big2 ${e.blue>=e.red?'bt':'rt'}">${e.blue>=e.red?'Biru':'Merah'} ${Math.round(Math.max(e.blue,e.red)*100)}%</div><p class="sub">Selisih ${pts(e.edge)} poin untuk biru, keyakinan ${e.conf}.</p>${fx.map(([n,k])=>`<div class="kv"><span>${n}</span><b class="${e.f[k]>0?'bt':e.f[k]<0?'rt':''}">${pts(e.f[k])}</b></div>`).join('')}<p class="sub">Positif = untung biru, negatif = untung merah.</p></div>
+     <div class="panel"><h3>Duel paling timpang</h3>${e.duels.slice(0,6).map(d=>`<div class="kv"><span><span class="bt">${esc(H.get(d.b).n)}</span> vs <span class="rt">${esc(H.get(d.r).n)}</span></span><b class="${d.v>0?'bt':'rt'}">${pts(d.v)}</b></div>`).join('')||'<p class="note">Tidak ada data duel antar dua tim ini.</p>'}</div>
+     <div class="panel"><h3 class="bt">Lane biru</h3>${lanes('blue')}</div><div class="panel"><h3 class="rt">Lane merah</h3>${lanes('red')}</div></div>
+     <button class="go" id="sNew2">↻ Draft baru</button>`}
+  else{const ex=unavail(T,G.C,cur),q=(G.q||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+    let sug='';if(mine){if(cur.action==='ban'){const c=banCands(T,G.C,cur);sug=`<div class="st">Saran untuk ban ini <span>Ban rate tertinggi di ${RANKNAME[G.set.rank]}.</span></div><div class="sugs">${c.map(x=>{const h=H.get(x.id);return `<button class="sug" data-pick="${h.id}">${badge(h)}<span><b>${esc(h.n)} ${tier(h)}</b><span class="sub">ban ${num(x.why.br)}%, menang ${num(x.why.wr)}%</span></span></button>`}).join('')}</div>`}
+      else{const c=pickSugs(T,G.C,cur);sug=`<div class="st">Saran untuk pick ini <span>Yang paling menaikkan perkiraan peluang menang timmu: counter, duo, kekuatan di rank, lane yang perlu diisi.</span></div><div class="sugs">${c.map(x=>`<button class="sug" data-pick="${x.h.id}">${badge(x.h)}<span><b>${esc(x.h.n)}<em>${pts(x.delta)} poin</em></b><span class="sub">${x.lane?SLNAME[x.lane]+' · ':''}${x.why}</span></span></button>`).join('')}</div>`}}
+    else sug=`<div class="st">${SIDE[cur.side]} sedang memilih…</div>`;
+    const list=D.heroes.filter(h=>(G.lane==='all'||h.L.includes(G.lane))&&(G.role==='all'||h.r.includes(G.role))&&(!q||h.n.toLowerCase().replace(/[^a-z0-9]/g,'').includes(q)));
+    left=`<div class="pickhead"><h2 style="margin:0">Hero</h2>${mine&&cur.action==='ban'?'<button class="btn skip" id="sSkip">⏭ Biarkan ban ini kosong</button>':''}</div>
+     <div class="sugbox">${sug}</div>
+     <input type="search" id="sQ" placeholder="Cari hero" autocomplete="off" value="${esc(G.q||'')}">
+     <div class="frow"><span class="lbl">Posisi</span><div class="filters">${[['all','Semua']].concat(SL.map(l=>[l,SLNAME[l]])).map(([k,v])=>`<button class="${G.lane===k?'on':''}" data-sl="${k}">${v}</button>`).join('')}</div></div>
+     <div class="frow"><span class="lbl">Peran</span><div class="filters">${[['all','Semua']].concat(Object.entries(ROLE).map(([k,v])=>[k,v[0]])).map(([k,v])=>`<button class="${G.role===k?'on':''}" data-sr="${k}">${v}</button>`).join('')}</div></div>
+     <p class="sub">${list.length} hero</p>
+     <div class="tgrid">${list.map(h=>`<button class="tile" data-pick="${h.id}" ${!mine||ex.has(h.id)?'disabled':''}>${badge(h)}<span>${esc(h.n)}</span></button>`).join('')}</div>`}
+  const focus=document.activeElement&&document.activeElement.id==='sQ',pos=focus?document.activeElement.selectionStart:0;
+  $('simBody').innerHTML=`${G.example?'<p class="note">Contoh draft: ban Tim Biru sudah diisi. Tekan Mulai lagi untuk draft baru.</p>':''}<div class="simwork"><div>${left}</div><aside>${logHTML}</aside></div>`;
+  if(focus){const q2=$('sQ');q2.focus({preventScroll:true});q2.setSelectionRange(pos,pos)}
+}
+
+function initSim(){const ok=v=>H.has(v);let g=HOT.sim;
+  if(!g)try{g=JSON.parse(localStorage.getItem('mlbb-sim')||'null')}catch(e){}
+  G={set:{...DEF},seed:1,C:[],why:[],phase:'draft',lane:'all',role:'all',q:'',example:true};
+  if(g&&g.set){const s=g.set;G.set={format:['ranked','tournament'].includes(s.format)?s.format:DEF.format,rank:SRANKS.includes(s.rank)?s.rank:DEF.rank,control:['blue','red','both'].includes(s.control)?s.control:DEF.control,bot:s.bot!==false,timer:['off','30','game'].includes(s.timer)?s.timer:DEF.timer};
+    G.seed=Number.isInteger(g.seed)&&g.seed>0?g.seed:1;G.phase=g.phase==='setup'?'setup':'draft';G.example=!!g.example;
+    const T=turns();(g.C||[]).every((c,i)=>{const t=T[i];if(!t||(c!=null&&(!ok(c)||unavail(T,G.C,t).has(c)))||(c==null&&t.action!=='ban'))return false;G.C.push(c);G.why.push((g.why||[])[i]||{type:'player'});return true})}
+  else{const T=turns();for(const t of T){if(t.side!=='blue'||t.action!=='ban')break;const c=banCands(T,G.C,t)[0];G.C.push(c.id);G.why.push({type:'player'})}}
+  window.claude?.hot?.snapshot?.(()=>({sim:G,cek:K?{t:K.t,lane:K.lane,role:K.role,mode:K.mode,mine:K.mine,example:K.example,pool:[...POOL]}:null}));
+  $('vSim').addEventListener('click',ev=>{const el=ev.target.closest('button');if(!el||el.disabled)return;
+    if(el.dataset.pick){play(+el.dataset.pick);return}
+    if(el.dataset.sk){const k=el.dataset.sk,v=el.dataset.sv;G.set[k]=k==='bot'?v==='true':v;simRender();saveSim();return}
+    if(el.dataset.sl){G.lane=el.dataset.sl;simRender();return}
+    if(el.dataset.sr){G.role=el.dataset.sr;simRender();return}
+    if(el.id==='sSkip'){play(null);return}
+    if(el.id==='sGo'||el.id==='sNew'||el.id==='sNew2'){newDraft();return}
+    if(el.id==='sSet'){clearTimeout(botT);stopClock();G.phase='setup';simRender();saveSim();return}
+    if(el.id==='sUndo'){const T=turns();clearTimeout(botT);for(let i=G.C.length-1;i>=0;i--)if(who(T[i])==='player'){G.C=G.C.slice(0,i);G.why=G.why.slice(0,i);break}G.dl=null;advance(false)}});
+  $('vSim').addEventListener('input',ev=>{if(ev.target.id==='sQ'){G.q=ev.target.value;simRender()}});
+}
+
+/* ---------- Cek Hero: pick one enemy hero, its counters show at once ---------- */
+let K,POOL=new Set(),poolUndo=null,kmsgT;
+const SPEC=['epic','legend','mythic','honor','glory'];
+const RSHORT={epic:'Epic',legend:'Legend',mythic:'Mythic',honor:'Honor',glory:'Glory'};
+const slug=h=>h.n.toLowerCase().replace(/[^a-z0-9]/g,'');
+const fromHash=()=>{const m=/^#cek-([a-z0-9]+)$/.exec(location.hash);if(!m)return null;const h=D.heroes.find(x=>slug(x)===m[1]);return h?h.id:null};
+const rankIn=()=>S.rank==='all'?'semua rank':'rank '+RANKNAME[S.rank];
+const mostBanned=()=>{const R=RK();return D.heroes.filter(h=>!h.low&&R.s[h.id]).sort((a,b)=>R.s[b.id][2]-R.s[a.id][2])};
+const kvis=()=>{const q=K.q.toLowerCase().replace(/[^a-z0-9]/g,'');return D.heroes.filter(h=>(K.role==='all'||h.r.includes(K.role))&&(!q||h.n.toLowerCase().replace(/[^a-z0-9]/g,'').includes(q)))};
+const saveK=()=>{try{localStorage.setItem('mlbb-cek',JSON.stringify({t:K.t,lane:K.lane,role:K.role,mode:K.mode,mine:K.mine,example:K.example}))}catch(e){}};
+const savePool=()=>{try{localStorage.setItem('mlbb-pool',JSON.stringify([...POOL]))}catch(e){}};
+const kSay=t=>{const m=$('kmsg');if(!m)return;m.textContent=t;clearTimeout(kmsgT);kmsgT=setTimeout(()=>{const n=$('kmsg');if(n)n.textContent=''},3000)};
+const kEvt=(name,detail)=>document.dispatchEvent(new CustomEvent(name,{detail}));
+// every hero with a recorded matchup against t: v>0 counters t, v<0 loses to t (selected rank);
+// n = in how many of the 5 ranks the same matchup is recorded, up = ranks where it counters t
+function matchups(t){const R=RK(),ids=new Set(),ks=SPEC.filter(r=>D.ranks[r]);
+  [R,...ks.map(r=>D.ranks[r])].forEach(R2=>{(R2.c[t]||[]).forEach(p=>ids.add(p[0]));(R2.b[t]||[]).forEach(p=>ids.add(p[0]));
+    for(const k in R2.c)if(find(R2.c[k],t)||find(R2.b[k],t))ids.add(+k)});
+  const all=[...ids].filter(id=>id!==t&&H.has(id)).map(id=>{const v=rel(id,t,R),per=ks.map(r=>[r,rel(id,t,D.ranks[r])]);
+    return {h:H.get(id),v,n:v?per.filter(p=>Math.sign(p[1])===Math.sign(v)).length:0,up:per.filter(p=>p[1]>0).map(p=>p[0]),best:Math.max(...per.map(p=>p[1]))}});
+  return {ctr:all.filter(x=>x.v>0).sort((a,b)=>b.v-a.v||b.n-a.n),weak:all.filter(x=>x.v<0).sort((a,b)=>a.v-b.v||b.n-a.n),
+    other:all.filter(x=>x.v===0&&x.up.length).sort((a,b)=>b.up.length-a.up.length||b.best-a.best)}}
+function renderPick(){const pool=K.mode==='pool';
+  document.querySelectorAll('#kseg button').forEach(b=>b.classList.toggle('on',b.dataset.km===K.mode));
+  $('kpn').textContent=POOL.size?`(${POOL.size})`:'';
+  $('khelp').innerHTML=pool?`<p class="note">Ketuk hero yang kamu punya. Saringan "Hanya hero saya" di hasil memakai daftar ini. Tersimpan di perangkat ini saja.</p><div class="kacts"><button class="btn" id="kAll">✓ Tandai yang tampil</button><button class="btn" id="kNone" ${POOL.size?'':'disabled'}>Kosongkan</button>${poolUndo?'<button class="btn" id="kUndo">↶ Batalkan</button>':''}<button class="btn" id="kDone">Selesai</button></div>`
+    :`<p class="note">Ketuk satu hero, counter-nya langsung muncul. Ketik nama lalu Enter juga bisa.</p><div class="quick"><span class="lbl">Sering di-ban</span>${mostBanned().slice(0,6).map(h=>`<button class="qk${h.id===K.t?' on':''}" data-k="${h.id}">${badge(h)}${esc(h.n)}</button>`).join('')}</div>`;
+  $('kroles').innerHTML=[['all','Semua']].concat(Object.entries(ROLE).map(([k,v])=>[k,v[0]])).map(([k,v])=>`<button data-kr="${k}" class="${K.role===k?'on':''}">${v}</button>`).join('');
+  const g=$('kgrid'),y=g.scrollTop,list=kvis();g.className='tgrid'+(pool?' pool':'');
+  g.innerHTML=list.map(h=>`<button class="tile${!pool&&h.id===K.t?' on':''}${POOL.has(h.id)?' own':''}" data-k="${h.id}" ${pool?`aria-pressed="${POOL.has(h.id)}"`:h.id===K.t?'aria-current="true"':''}>${badge(h)}<span>${esc(h.n)}</span></button>`).join('')||'<p class="note">Hero tidak ditemukan.</p>';
+  g.scrollTop=y}
+function krows(list,neg){if(!list.length)return '';const mx=Math.max(...list.map(x=>Math.abs(x.v)),.1);
+  return list.map((x,i)=>{const w=st(x.h),own=POOL.has(x.h.id);
+    return `<div class="row"><span class="rk">${i+1}</span><span class="who">${badge(x.h)}<span><span class="nm">${esc(x.h.n)}</span> ${tier(x.h)}${own?' <span class="kown">hero kamu</span>':''}<br><span class="sub">${esc(roleTxt(x.h))} · ${esc(laneTxt(x.h))} · WR ${num(w[0])}%${x.n?` · <span title="Tercatat di ${x.n} dari 5 rank">${x.n}/5 rank</span>`:''}</span></span></span>
+    <span class="val ${neg?'neg':'pos'}">${pct(x.v)}</span><span class="bar ${neg?'neg':''}"><i style="width:${Math.max(4,Math.abs(x.v)/mx*100)}%"></i></span></div>`}).join('')}
+function renderRes(anim,scroll){const t=H.get(K.t),m=matchups(K.t),w=st(t),laneName=(LANES.find(l=>l[0]===K.lane)||[])[1];
+  const okL=x=>K.lane==='all'||x.h.l.includes(K.lane),okM=x=>!K.mine||POOL.has(x.h.id),ok=x=>okL(x)&&okM(x);
+  const list=m.ctr.filter(ok),weak=m.weak.filter(ok),other=m.other.filter(ok),top=list[0]||null,fil=K.lane!=='all'||K.mine;
+  $('krank').value=S.rank;
+  const card=(h,cls,tag,val,sub)=>`<figure class="dc ${cls}" style="--rc:${rcol(h)}"><span class="pi" aria-hidden="true">${esc(ab(h.n))}</span>${pic(h,'dimg')}<span class="dtag">${tag}</span>${val?`<span class="dval">${val}</span>`:''}<figcaption><b>${esc(h.n)}</b><span>${sub}</span></figcaption></figure>`;
+  $('kduel').innerHTML=`<div class="duel">${card(t,'foe','Musuh','',`${esc(roleTxt(t))} · ${esc(laneTxt(t))}<br><span style="white-space:nowrap">WR ${num(w[0])}%</span> · <span style="white-space:nowrap">ban ${num(w[2])}%</span>`)}<div class="dvs" aria-hidden="true">VS</div>${top?card(top.h,'win',K.mine?'Hero kamu':K.lane!=='all'?'Counter '+esc(laneName):'Counter #1',pct(top.v),`${esc(roleTxt(top.h))} · ${esc(laneTxt(top.h))}`):`<figure class="dc win none"><span class="dtag">Counter</span><figcaption><b>—</b><span>Tidak ada yang cocok dengan saringan</span></figcaption></figure>`}</div>`;
+  const alt=list.slice(1,3).map(x=>`<span style="white-space:nowrap">${esc(x.h.n)} ${pct(x.v)}</span>`).join(' · ');
+  $('kline').innerHTML=(K.example?`<p class="note">Contoh: hero yang paling sering di-ban di ${rankIn()}. Ketuk hero lain untuk mengganti.</p>`:'')+
+    (top?`<p class="kline"><span class="w">${esc(top.h.n)}</span>: win rate naik ${num(top.v)}% saat melawan <span class="f">${esc(t.n)}</span> di ${rankIn()}.${alt?` Alternatif: ${alt}.`:''}</p>`
+      :`<p class="kline">Belum ada counter <span class="f">${esc(t.n)}</span>${K.mine?' dari hero kamu':''}${K.lane!=='all'?' di lane '+esc(laneName):''} di ${rankIn()}.</p>`)+
+    `<div class="kacts"><button class="btn" id="kAdd">＋ Tambah ${esc(t.n)} ke musuh di Counter</button><button class="btn kback" id="kBack">↑ Ganti hero</button></div><div class="msg" id="kmsg" role="status"></div>`;
+  $('kh2').innerHTML=`Counter ${esc(t.n)} <span class="sub" style="text-transform:none;font:500 14px Inter,sans-serif">${list.length} hero</span>`;
+  $('klanes').innerHTML=LANES.map(([k,v])=>`<button data-kl="${k}" class="${K.lane===k?'on':''}">${v}</button>`).join('');
+  $('kmine').innerHTML=POOL.size?`<button class="sw" role="switch" id="kMine" aria-checked="${K.mine}" aria-label="Hanya hero saya"></button><span>Hanya hero saya</span><span class="sub">${POOL.size} hero ditandai</span>`
+    :`<span class="sub">Punya hero tertentu saja? Tandai, lalu saring counter ke hero itu.</span><button class="btn" id="kSetPool">Tandai hero saya</button>`;
+  $('knote').textContent=`Angka = kenaikan win rate hero itu saat melawan ${t.n}, ${rankIn()}, ranked 7 hari terakhir. "4/5 rank" = juga tercatat sebagai counter di 4 dari 5 rank, makin tinggi makin bisa diandalkan.`;
+  const safe=K.mine&&!list.length?[...POOL].map(i=>H.get(i)).filter(h=>h.id!==t.id&&(K.lane==='all'||h.l.includes(K.lane))&&rel(h.id,t.id)>=0).sort((a,b)=>st(b)[0]-st(a)[0]).slice(0,6):[];
+  $('klist').innerHTML=list.length?krows(list,false):`<p class="note">${fil&&m.ctr.length?`Tidak ada yang lolos saringan. Counter terkuat tanpa saringan: ${m.ctr.slice(0,3).map(x=>esc(x.h.n)+' '+pct(x.v)).join(', ')}.`:'Belum ada data counter untuk hero ini.'}</p>${safe.length?`<p class="note" style="margin-bottom:6px">Pilihan aman dari hero kamu: tidak tercatat kalah dari ${esc(t.n)}, urut win rate di ${rankIn()}.</p><div class="chips" style="margin-bottom:12px">${safe.map(h=>`<span class="chip">${esc(h.n)} · WR ${num(st(h)[0])}%</span>`).join('')}</div>`:''}${fil?'<button class="btn" data-kclear="1">Hapus saringan</button>':''}`;
+  $('kother').innerHTML=other.length?`<div class="kother"><div class="lbl">Juga counter di rank tertentu</div><p class="note" style="margin:4px 0 0">Tidak tercatat di ${rankIn()}, tapi masuk daftar counter ${esc(t.n)} di rank ini:</p><div class="chips">${other.slice(0,8).map(x=>`<span class="chip">${esc(x.h.n)} · ${x.up.map(r=>RSHORT[r]).join(', ')}</span>`).join('')}</div></div>`:'';
+  $('kh3').textContent=`Jangan dipakai melawan ${t.n}`;
+  $('kwnote').textContent=`${t.n} menang melawan hero ini. Angka = turunnya win rate hero itu saat bertemu ${t.n}.`;
+  $('kweak').innerHTML=krows(weak,true)||'<p class="note">Tidak ada data untuk saringan ini.</p>';
+  if(!document.body.classList.contains('vc'))$('dock').innerHTML=`<span>Lawan ${esc(t.n)}</span><b>${top?esc(top.h.n):'—'}</b><span>${top?pct(top.v):''}</span><span class="dgo">Lihat ↓</span>`;
+  saveK();kEvt('cek:render',{anim,scroll})}
+function pickK(id,scroll){if(!H.has(id))return;K.t=id;K.example=false;
+  try{history.replaceState(null,'','#cek-'+slug(H.get(id)))}catch(e){}
+  renderPick();renderRes(true,scroll)}
+function addToDraft(){const id=K.t,h=H.get(id);
+  if(!S.enemy.includes(id)){
+    if(S.ally.includes(id)||S.ban.includes(id)){kSay(`${h.n} ${S.ban.includes(id)?'sedang di-ban':'sudah ada di tim kamu'} di tab Counter. Hapus dulu di sana.`);return}
+    if(S.enemy.length>=5){kSay('Tim musuh di tab Counter sudah penuh (5/5). Hapus satu dulu di sana.');return}
+    S.enemy.push(id)}
+  S.mode='enemy';$('tabC').click();say(`${h.n} ada di tim musuh. Rekomendasi sudah diperbarui.`)}
+function initK(){let k=HOT.cek;
+  if(!k)try{k=JSON.parse(localStorage.getItem('mlbb-cek')||'null')}catch(e){}
+  let p=k&&Array.isArray(k.pool)?k.pool:null;
+  if(!p)try{p=JSON.parse(localStorage.getItem('mlbb-pool')||'[]')}catch(e){p=[]}
+  POOL=new Set((Array.isArray(p)?p:[]).filter(i=>H.has(i)));
+  K={t:null,lane:'all',role:'all',q:'',mode:'foe',mine:false,example:true};
+  if(k&&typeof k==='object'){if(H.has(k.t)){K.t=k.t;K.example=!!k.example}
+    if(LANES.some(l=>l[0]===k.lane))K.lane=k.lane;if(k.role==='all'||ROLE[k.role])K.role=k.role;
+    K.mode=k.mode==='pool'?'pool':'foe';K.mine=!!k.mine&&POOL.size>0}
+  const fh=fromHash();if(fh){K.t=fh;K.example=false}
+  if(!K.t){K.t=(mostBanned()[0]||D.heroes[0]).id;K.example=true}
+  $('vCek').addEventListener('click',e=>{const el=e.target.closest('button');if(!el||el.disabled)return;
+    if(el.dataset.k){const id=+el.dataset.k;
+      if(K.mode==='pool'&&el.classList.contains('tile')){POOL.has(id)?POOL.delete(id):POOL.add(id);poolUndo=null;if(!POOL.size)K.mine=false;savePool();renderPick();renderRes(false);return}
+      pickK(id,true);return}
+    if(el.dataset.km){K.mode=el.dataset.km;renderPick();saveK();return}
+    if(el.dataset.kr){K.role=el.dataset.kr;renderPick();saveK();return}
+    if(el.dataset.kl){K.lane=el.dataset.kl;renderRes(false);return}
+    if(el.dataset.kclear){K.lane='all';K.mine=false;renderRes(false);return}
+    if(el.id==='kMine'){K.mine=!K.mine;renderRes(false);return}
+    if(el.id==='kSetPool'){K.mode='pool';renderPick();saveK();kEvt('cek:go','#kpick');return}
+    if(el.id==='kDone'){K.mode='foe';renderPick();saveK();renderRes(false);if(POOL.size)kEvt('cek:go','#kres');return}
+    if(el.id==='kAll'){poolUndo=null;kvis().forEach(h=>POOL.add(h.id));savePool();renderPick();renderRes(false);return}
+    if(el.id==='kNone'){poolUndo=[...POOL];POOL.clear();K.mine=false;savePool();renderPick();renderRes(false);return}
+    if(el.id==='kUndo'){POOL=new Set(poolUndo||[]);poolUndo=null;savePool();renderPick();renderRes(false);return}
+    if(el.id==='kBack'){kEvt('cek:go','#kpick');return}
+    if(el.id==='kAdd'){addToDraft();return}});
+  $('kq').addEventListener('input',e=>{K.q=e.target.value;renderPick();
+    const v=kvis();if(K.mode==='foe'&&K.q.trim()&&v.length===1&&v[0].id!==K.t)pickK(v[0].id,false)});
+  $('kq').addEventListener('keydown',e=>{if(e.key!=='Enter')return;e.preventDefault();const v=kvis();
+    if(!v.length)return;if(K.mode==='pool'){if(v.length===1){const id=v[0].id;POOL.has(id)?POOL.delete(id):POOL.add(id);if(!POOL.size)K.mine=false;savePool();renderPick();renderRes(false)}return}
+    pickK(v[0].id,true);e.target.blur()});
+  $('krank').addEventListener('change',e=>{S.rank=e.target.value;save();renderPick();renderRes(true)});
+}
+
+const VIEW=()=>location.hash==='#simulator'?'sim':/^#cek(-|$)/.test(location.hash)?'cek':'counter';
+function showView(){const v=VIEW(),sim=v==='sim';
+  $('vCounter').hidden=v!=='counter';$('vSim').hidden=!sim;$('vCek').hidden=v!=='cek';
+  document.body.classList.toggle('vc',v==='counter');document.body.classList.toggle('vk',v==='cek');
+  $('tabC').setAttribute('aria-selected',v==='counter');$('tabK').setAttribute('aria-selected',v==='cek');$('tabS').setAttribute('aria-selected',sim);
+  if(v==='cek'){const id=fromHash();if(id&&id!==K.t){K.t=id;K.example=false}renderPick();renderRes(false)}
+  else if(v==='counter')render();
+  if(sim){if(G.phase==='draft')advance(!G.started);G.started=true}else{clearTimeout(botT);stopClock()}}
+
+function init(){
+  H=new Map(D.heroes.map(h=>[h.id,h]));D.heroes.forEach(h=>h.L=h.l.map(l=>LN[l]).filter(Boolean));
+  $('meta').textContent=`Ranked 7 hari terakhir · ${D.heroes.length} hero · data ${new Date(D.meta.updated+'T00:00:00').toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}`;
+  document.querySelectorAll('#rank option,#krank option').forEach(o=>{if(!D.ranks[o.value]){o.disabled=true;o.textContent+=' (segera)'}});
+  const byName=n=>(D.heroes.find(h=>h.n.toLowerCase()===n.toLowerCase())||{}).id;
+  S={enemy:['Layla','Kagura','Balmond'].map(byName).filter(Boolean),ally:['Tigreal'].map(byName).filter(Boolean),ban:['Fanny'].map(byName).filter(Boolean),mode:'enemy',lane:'all',role:'all',rank:'all',q:''};
+  try{const s=JSON.parse(localStorage.getItem('mlbb-draft')||'null');
+    if(s&&Array.isArray(s.enemy)){const ok=a=>(a||[]).filter(i=>H.has(i));S={...S,...s,enemy:ok(s.enemy),ally:ok(s.ally),ban:ok(s.ban),q:''};if(!D.ranks[S.rank])S.rank='all'}}catch(e){}
+  $('vCounter').addEventListener('click',e=>{
+    const el=e.target.closest('button');if(!el)return;
+    if(el.dataset.add){const id=+el.dataset.add;if(used().has(id))return;
+      if(S[S.mode].length>=MAX[S.mode]){say(`${TEAM[S.mode]} sudah penuh. Ketuk hero di papan untuk menghapusnya.`);return}
+      S[S.mode].push(id);if(S.mode!=='ban'&&S[S.mode].length===5){const o=S.mode==='enemy'?'ally':'enemy';if(S[o].length<5)S.mode=o}render();return}
+    if(el.dataset.rm){S[el.dataset.rm]=S[el.dataset.rm].filter(i=>i!==+el.dataset.id);render();return}
+    if(el.dataset.mode){S.mode=el.dataset.mode;render();if(el.classList.contains('empty')||el.classList.contains('sidehead'))$('q').focus({preventScroll:true});return}
+    if(el.dataset.lane){S.lane=el.dataset.lane;render();return}
+    if(el.dataset.role){S.role=el.dataset.role;render();return}
+    if(el.id==='reset'){S.enemy=[];S.ally=[];S.ban=[];S.mode='enemy';S.lane='all';render()}
+  });
+  $('q').addEventListener('input',e=>{S.q=e.target.value;render()});
+  $('rank').addEventListener('change',e=>{S.rank=e.target.value;render()});
+  $('tabC').addEventListener('click',()=>{history.replaceState(null,'',location.pathname+location.search);showView()});
+  $('tabS').addEventListener('click',()=>{location.hash='simulator'});
+  $('tabK').addEventListener('click',()=>{const h='#cek-'+slug(H.get(K.t));if(location.hash!==h)location.hash=h.slice(1);else showView()});
+  addEventListener('hashchange',showView);
+  render();initSim();initK();showView();
+}
+const boot=d=>{HOT=d||{};fetch('data.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d2=>{D=d2;init()}).catch(err=>{
+  console.error(err);$('meta').textContent='';
+  $('board').innerHTML='<p class="loading">Data hero gagal dimuat. Coba muat ulang halaman.</p>';
+})};
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+<script>
+{
+/* jump buttons (dock, tab switch, Cek Hero result) use the browser's own scroll; no scroll-linked effects */
+const $=s=>document.querySelector(s);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const go=(el,off=12)=>{if(!el)return;scrollTo({top:el.getBoundingClientRect().top+scrollY-off,behavior:RM?'auto':'smooth'})};
+// short reveal when a hero is picked in Cek Hero (Web Animations, nothing hidden if unsupported)
+const pop=(sel,from,ms,delay=0,stagger=0)=>document.querySelectorAll(sel).forEach((el,i)=>{if(el.animate)el.animate([from,{transform:'none',opacity:1}],{duration:ms,delay:delay+i*stagger,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'})});
+$('#dock').addEventListener('click',()=>go(document.body.classList.contains('vk')?$('#kres'):$('#rekom')));
+const away=el=>{if(!el)return false;const r=el.getBoundingClientRect();return r.top<0||r.top>innerHeight*.55};
+const narrow=matchMedia('(max-width:900px)');
+document.addEventListener('cek:go',e=>{const el=$(e.detail);if(away(el))go(el)});
+document.addEventListener('cek:render',e=>{const d=e.detail||{};
+  if(!RM&&d.anim){
+    pop('#kduel .dc.foe',{transform:'translateX(-26px)',opacity:0},450);
+    pop('#kduel .dc.win',{transform:'translateX(26px)',opacity:0},500,60);
+    pop('#kduel .dvs',{transform:'scale(.5)',opacity:0},400,120);
+    pop('#klist .row',{transform:'translateY(12px)',opacity:0},350,140,35)}
+  if(d.scroll){const el=$('#kres');if(narrow.matches?away(el):el.getBoundingClientRect().top<-40)go(el)}});
+const afterView=()=>requestAnimationFrame(()=>{const tb=$('.tabs');if(tb&&tb.getBoundingClientRect().top<0)go(tb)});
+$('#tabC').addEventListener('click',afterView);
+addEventListener('hashchange',afterView);
+}
+</script>

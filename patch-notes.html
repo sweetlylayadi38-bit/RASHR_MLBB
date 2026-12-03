@@ -1,0 +1,445 @@
+<!doctype html><html lang="id"><head><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8">
+<title>Catatan Patch MLBB</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Extra+Condensed:ital,wght@1,800;1,900&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday game reference for MLBB players: loud type, calm reading
+   IDEA the game's own update board: navy night, gold marks what is live, every patch a stamped card on one lane
+   PICTURE the patch rhythm: 20 stacked columns (buff, nerf, adjust) in time order, each a jump link down the lane
+   COLOUR night #06080f, panels #0f1529, gold #f5c451, buff #3fd68f, nerf #ff4d5e, adjust #3d8bff
+   TYPE Saira Extra Condensed italic 900 + Barlow Condensed 700 + Inter
+   LAYOUT laptop: title and figures left, latest patch card right, rhythm chart full width under; phone: title, chart, figures, card */
+:root{color-scheme:dark;--bg:#06080f;--ink:#eef2fb;--mute:#a3aec8;--dim:#5b6a8f;--line:#1f2847;--panel:#0f1529;--deep:#0a0f1f;--gold:#f5c451;--up:#3fd68f;--upt:#6fe6ad;--down:#ff4d5e;--downt:#ff8a94;--adj:#3d8bff;--adjt:#86b6ff;--cut:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px));--disp:"Saira Extra Condensed","Barlow Condensed","Arial Narrow",sans-serif;--cond:"Barlow Condensed","Arial Narrow",sans-serif;--hh:58px}
+html.lenis,html.lenis body{height:auto}
+html.lenis{scroll-behavior:auto!important}
+.lenis.lenis-stopped{overflow:hidden}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+a{color:var(--gold)}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.cut{clip-path:var(--cut)}
+[id]{scroll-margin-top:calc(var(--hh) + 12px)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.topin{display:flex;align-items:center;gap:20px;height:var(--hh)}
+.mark{font:italic 900 26px/1 var(--disp);text-transform:uppercase;color:var(--ink);text-decoration:none;white-space:nowrap}
+.mark b{color:var(--gold)}
+.top nav{display:flex;gap:clamp(12px,2.4vw,28px);margin-left:auto}
+.top nav a{font:700 17px/1 var(--cond);color:var(--mute);text-decoration:none;padding:8px 0;border-bottom:2px solid transparent}
+.top nav a:hover,.top nav a.on{color:var(--gold);border-color:var(--gold)}
+#prog{position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--gold);transform-origin:0 50%;transform:scaleX(0)}
+h1,.big,.sh,.ver,.dv{font-family:var(--disp);font-style:italic;font-weight:900;text-transform:uppercase;line-height:1;letter-spacing:-.01em;margin:0}
+.big,.ver,.dv{text-transform:none}
+h1{font-size:clamp(42px,6vw,72px)}
+.sh{font-size:clamp(30px,4vw,44px);margin-bottom:6px}
+h3{font:700 22px/1.15 var(--cond);margin:0 0 10px}
+.lead{color:var(--mute);margin:0;max-width:62ch}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);grid-template-areas:"t l" "f l" "r r";column-gap:clamp(20px,4vw,56px);row-gap:22px}
+.ttl{grid-area:t}.ttl .lead{margin-top:14px}
+.figs{grid-area:f;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-self:end}
+.figs div{background:var(--panel);border:1px solid var(--line);padding:12px 14px;clip-path:var(--cut)}
+.figs b{display:block;font:italic 900 clamp(34px,4vw,46px)/1 var(--disp)}
+.figs span{font:600 15px/1.2 var(--cond);color:var(--mute)}
+.up b,.up{color:var(--upt)}.down b,.down{color:var(--downt)}.adj b,.adj{color:var(--adjt)}
+.latest{grid-area:l;position:relative;overflow:hidden;background:linear-gradient(150deg,#1a1530,var(--deep) 60%);border:1px solid #3a3260;padding:22px 24px;min-height:300px;display:flex;flex-direction:column}
+.latest .art{position:absolute;right:0;top:-6%;height:112%;width:52%;object-fit:cover;object-position:50% 14%;-webkit-mask-image:linear-gradient(90deg,transparent,#000 40%);mask-image:linear-gradient(90deg,transparent,#000 40%);opacity:.9}
+.latest>div{position:relative;max-width:64%;display:flex;flex-direction:column;gap:10px;flex:1}
+.latest .big{font-size:clamp(64px,8vw,92px);color:var(--gold)}
+.latest .sub{font:600 16px/1.3 var(--cond);color:var(--mute);margin:0}
+.mini{list-style:none;margin:0;padding:0;display:grid;gap:4px;font:700 18px/1.2 var(--cond)}
+.btn{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;margin-top:auto;background:var(--gold);color:#06080f;font:700 17px/1 var(--cond);text-decoration:none;padding:12px 18px;min-height:44px}
+.btn:hover{filter:brightness(1.08)}
+.rhythm{grid-area:r;background:var(--deep);border:1px solid var(--line);padding:18px clamp(14px,2vw,24px) 14px;clip-path:var(--cut)}
+.rhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:8px 20px;margin-bottom:12px}
+.rhead h2{font:700 clamp(20px,2.4vw,26px)/1.15 var(--cond);margin:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font:600 15px/1 var(--cond);color:var(--mute)}
+.legend i{display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-1px}
+.chart{display:grid;align-items:end;height:220px;position:relative}
+.chart::before{content:"";position:absolute;left:0;right:0;bottom:46px;border-top:1px solid var(--line)}
+.col{display:grid;grid-template-rows:1fr auto;height:100%;background:none;border:0;padding:0;color:inherit;font:inherit;cursor:pointer;position:relative}
+.col .plot{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;padding-top:22px}
+.col .stk{position:relative;display:flex;flex-direction:column-reverse;width:min(70%,34px)}
+.col .stk i{display:block;transform-origin:50% 100%}
+.col .val{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);margin-bottom:4px;font:700 14px/1 var(--cond);color:var(--mute)}
+.col .lab{height:46px;padding-top:6px;font:600 13px/1 var(--cond);color:var(--mute);white-space:nowrap;text-align:center;overflow:visible}
+.col .yr{display:block;margin-top:5px;color:var(--dim)}
+.col:hover .val,.col:focus-visible .val,.col.key .val{color:var(--ink)}
+.col:hover .stk,.col:focus-visible .stk{outline:2px solid var(--gold);outline-offset:2px}
+.col:focus-visible{outline:none}
+.col.max .val{color:var(--gold)}
+.chart.tight .col:not(.key) .lab span:first-child{visibility:hidden}
+.gapc{align-self:stretch;position:relative;margin-bottom:46px}
+.gapc::before{content:"";position:absolute;left:50%;top:10%;bottom:0;border-left:1px dashed var(--dim)}
+.note{font-size:14px;color:var(--mute);margin:10px 0 0}
+.tlgrid{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:clamp(20px,3vw,44px);margin-top:22px;align-items:start}
+.now{position:sticky;top:calc(var(--hh) + 20px);background:linear-gradient(170deg,var(--panel),var(--deep));border:1px solid var(--line);padding:18px;display:grid;gap:8px}
+.nowart{position:relative;aspect-ratio:160/220;overflow:hidden;background:var(--deep)}
+.nowart img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 10%}
+.now .big{font-size:56px;color:var(--gold)}
+.now p{margin:0}
+.now .nd{font:600 16px/1.3 var(--cond);color:var(--mute)}
+.sbar{display:flex;height:10px;background:var(--line);gap:2px}
+.sbar i{display:block;height:100%}
+.tl{list-style:none;margin:0;padding:0 0 0 34px;position:relative;display:grid;gap:12px}
+.spine{position:absolute;left:10px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.spine i{position:absolute;inset:0;background:var(--gold);transform-origin:50% 0;transform:scaleY(0)}
+.row{position:relative}
+.row .dot{position:absolute;left:-29px;top:22px;width:12px;height:12px;border-radius:50%;background:var(--bg);border:2px solid var(--dim);transition:background .25s,border-color .25s,transform .25s}
+.row.past .dot{border-color:var(--gold)}
+.row.on .dot{background:var(--gold);border-color:var(--gold);transform:scale(1.35)}
+.rc{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 62px;gap:8px 18px;align-items:center;background:var(--panel);border:1px solid var(--line);padding:14px 16px;transition:border-color .25s,background .25s}
+.row.on .rc{border-color:#4a4120;background:linear-gradient(90deg,#1b1a1a,var(--panel))}
+.row.flash .rc{border-color:var(--gold)}
+.rc time{display:block;font:600 15px/1.2 var(--cond);color:var(--mute)}
+.ver{font-size:clamp(34px,3.4vw,42px)}
+.row.on .ver{color:var(--gold)}
+.cnt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;font:700 18px/1 var(--cond);margin-bottom:8px}
+.cnt .tot{color:var(--mute);font-weight:600;margin-left:auto}
+.feat{margin:8px 0 0;font-size:14px;color:var(--mute)}
+.feat a{font-weight:600;margin-left:6px;white-space:nowrap}
+.tag{display:inline-block;font:700 13px/1 var(--cond);color:#06080f;background:var(--adjt);padding:3px 6px;margin-left:6px;vertical-align:3px}
+.thumb{width:62px;height:80px;object-fit:cover;object-position:50% 10%;clip-path:var(--cut);background:var(--deep)}
+.gaprow .rc{grid-template-columns:1fr;background:repeating-linear-gradient(135deg,var(--deep) 0 8px,var(--bg) 8px 16px);border-style:dashed;color:var(--mute);font-size:15px}
+.patch{border-top:1px solid var(--line);overflow-x:clip}
+.phead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:18px 40px;align-items:end;position:relative}
+.dv{display:inline-block;font-size:clamp(56px,8vw,104px);color:var(--gold);white-space:nowrap}
+.pmeta{font:600 17px/1.35 var(--cond);color:var(--mute);margin:8px 0 0}
+.pmeta b{color:var(--ink)}
+.pcnt{display:flex;gap:10px}
+.pcnt div{min-width:86px;padding:10px 12px;background:var(--panel);border:1px solid var(--line);clip-path:var(--cut)}
+.pcnt b{display:block;font:italic 900 40px/1 var(--disp)}
+.pcnt span{font:600 14px/1.2 var(--cond);color:var(--mute)}
+.why{margin:18px 0 0;max-width:72ch}
+.grp{margin-top:22px}
+.grp h3 .n{color:var(--mute);font-weight:600}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:8px}
+.chip{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);padding:8px 10px;clip-path:var(--cut)}
+.av{flex:none;width:42px;height:42px;border-radius:50%;overflow:hidden;display:grid;place-items:center;font:700 15px/1 var(--cond);color:#06080f;background:var(--dim);box-shadow:0 0 0 2px var(--rim)}
+.av img{width:100%;height:100%;object-fit:cover;object-position:50% 14%}
+.chip .nm{font:700 18px/1.1 var(--cond)}
+.chip .wr{font-size:13px;color:var(--mute);white-space:nowrap}
+.chip .d{margin-left:auto;font:700 18px/1 var(--cond);white-space:nowrap}
+.d0{color:var(--mute)}
+.pending{font-size:14px;color:var(--mute);margin:10px 0 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:22px}
+.card{background:var(--deep);border:1px solid var(--line);padding:16px 18px;clip-path:var(--cut)}
+.card ul{margin:0;padding-left:18px;display:grid;gap:6px}
+.card li::marker{color:var(--gold)}
+.card p{margin:0 0 8px}
+.k{font-weight:600;color:var(--ink);white-space:nowrap}
+.rev{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:start}
+.rev img{width:110px;height:150px;object-fit:cover;object-position:50% 10%;clip-path:var(--cut)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:700 15px/1.2 var(--cond);color:var(--mute)}
+td.n{white-space:nowrap}
+details{margin-top:12px;background:var(--deep);border:1px solid var(--line);padding:12px 16px}
+summary{cursor:pointer;font:700 18px/1.3 var(--cond);min-height:28px}
+.arch{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px 48px;align-items:center}
+.arch .figs{grid-template-columns:repeat(3,minmax(0,1fr))}
+footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+footer p{margin:0 0 8px;max-width:90ch}
+#totop{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:15;width:46px;height:46px;border:1px solid var(--line);background:var(--panel);color:var(--gold);font:700 22px/1 var(--cond);cursor:pointer;clip-path:var(--cut);opacity:0;pointer-events:none;transition:opacity .25s}
+#totop.show{opacity:1;pointer-events:auto}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@media (max-width:899px){
+.hero .wrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "r" "f" "l"}
+.tlgrid{grid-template-columns:minmax(0,1fr)}
+.now{display:none}
+.latest>div{max-width:70%}
+}
+@media (max-width:600px){
+.mark{font-size:22px}.mark span{display:none}
+.hero .figs{grid-template-columns:repeat(2,minmax(0,1fr))}
+.top nav a{font-size:16px}
+.rc{grid-template-columns:minmax(0,1fr) 54px}
+.rc .cntw{grid-column:1/-1;grid-row:2}
+.thumb{width:54px;height:70px}
+.phead{grid-template-columns:minmax(0,1fr)}
+.pcnt div{min-width:0;flex:1}
+.rev{grid-template-columns:72px minmax(0,1fr)}
+.rev img{width:72px;height:100px}
+.arch{grid-template-columns:minmax(0,1fr)}
+.chart{height:190px}
+table{font-size:13px}th,td{padding:6px 4px}
+}
+</style>
+
+<header class="top"><div class="topin wrap">
+<a class="mark" href="#top">Patch <b>MLBB</b><span> log</span></a>
+<nav aria-label="Bagian"><a href="#ritme">Ritme</a><a href="#linimasa">Linimasa</a><a href="#detail">Detail</a><a href="#arsip">Arsip</a></nav>
+</div><i id="prog"></i></header>
+
+<main>
+<section class="band hero" id="top"><div class="wrap">
+<div class="ttl">
+<h1>Catatan Patch MLBB</h1>
+<p class="lead">Ringkasan 20 patch yang punya halaman di MLBBDex, dari Juni 2024 sampai akhir November 2026. Patch terbaru, 2.2.32, masih di Server Lanjutan. Patch resmi terakhir adalah 2.2.23 (11 November 2026).</p>
+</div>
+<div class="figs">
+<div><b>20</b><span>patch tercatat</span></div>
+<div class="up"><b id="sB">164</b><span>buff ▲</span></div>
+<div class="down"><b id="sN">92</b><span>nerf ▼</span></div>
+<div class="adj"><b id="sA">64</b><span>penyesuaian ~</span></div>
+</div>
+<article class="latest cut">
+<img class="art" src="hero/121.jpg" alt="">
+<div>
+<p class="big">2.2.32</p>
+<p class="sub">Patch terbaru · Server Lanjutan · 29 November 2026</p>
+<ul class="mini"><li class="up">▲ Ixia</li><li class="down">▼ Popol and Kupa</li><li class="down">▼ Atlas</li><li class="adj">~ Dori, hero baru</li></ul>
+<a class="btn cut" href="#p-2-2-32">Baca detail ↓</a>
+</div>
+</article>
+<div class="rhythm" id="ritme">
+<div class="rhead"><h2>Patch 2.1.88 paling besar: 42 hero berubah sekaligus</h2>
+<div class="legend"><span><i style="background:var(--up)"></i>Buff ▲</span><span><i style="background:var(--down)"></i>Nerf ▼</span><span><i style="background:var(--adj)"></i>Penyesuaian ~</span></div></div>
+<div class="chart" id="chart" role="group" aria-label="Jumlah hero yang berubah per patch, urut waktu"></div>
+<p class="note">Angka di atas kolom = jumlah hero yang berubah. Ketuk kolom untuk melompat ke patch itu. Garis putus: Februari sampai Desember 2025 tidak punya halaman di situs sumber.</p>
+</div>
+</div></section>
+
+<section class="band" id="linimasa"><div class="wrap">
+<h2 class="sh">Linimasa 20 patch</h2>
+<p class="lead">Terbaru di atas. Panel kiri mengikuti patch yang sedang kamu baca. Lima patch teratas punya ringkasan lengkap di bagian Detail.</p>
+<div class="tlgrid">
+<aside class="now cut" aria-hidden="true"><div class="nowart"><img id="nowA" alt=""><img id="nowB" alt=""></div><p class="big" id="nowV"></p><p class="nd" id="nowD"></p><div class="sbar" id="nowBar"></div></aside>
+<ol class="tl" id="tl"><li class="spine" aria-hidden="true"><i id="fill"></i></li></ol>
+</div>
+</div></section>
+
+<section class="band" id="detail" style="padding-bottom:0"><div class="wrap">
+<h2 class="sh">Detail 5 patch terbaru</h2>
+<p class="lead">Hero yang berubah, lalu sorotan medan perang, sistem dan mode. Angka win rate: rata-rata semua peringkat, 7 hari sebelum dan sesudah patch, versi MLBBDex.</p>
+</div></section>
+
+<article class="band patch" id="p-2-2-32"><div class="wrap">
+<div class="phead"><div><p class="dv">2.2.32</p><p class="pmeta"><b>29 November 2026</b> · Server Lanjutan · 4 hero · hero baru Dori tampil di layar utama</p></div><div class="pcnt"></div></div>
+<div class="roster" data-v="2.2.32"></div>
+<p class="pending">Angka perubahan per hero belum dirilis di catatan ini.</p>
+<div class="cards">
+<div class="card lift"><h3>Medan perang</h3><ul><li>Gatotkaca: saat Ultimate mulai dirapal, kamera tetap di area pendaratan dan tidak kembali ke hero, jadi seluruh area pendaratan terlihat.</li></ul></div>
+<div class="card lift"><h3>Sistem</h3><ul><li>Layar utama menampilkan Dori dengan tampilan video baru.</li><li>Pintasan Kelola Sumber Daya disembunyikan setelah semua unduhan tambahan selesai; tetap ada di Pengaturan.</li><li>Fitur Wallpaper: telusuri artwork hero dan skin resolusi tinggi, simpan ke perangkat sekali ketuk.</li><li>Battle Emote bisa difavoritkan agar muncul paling atas di pemilih.</li></ul></div>
+<div class="card lift"><h3>Mode Bang Bang (Skill Draft)</h3><ul><li>Beberapa Ultimate kini dikunci selama efek tertentu aktif, misalnya saat Ultimate Yu Zhong berjalan, agar tidak terbuang karena tekan tak sengaja.</li><li>Tombol skill pilihan Hirara dipindah agar tidak menumpuk dengan tombol pemain.</li><li>Cooldown Regen jauh lebih singkat; kecepatan gerak dasar dari buff Skill Draft naik.</li><li>Tugas event 5v5 bisa diselesaikan di mode ini.</li></ul></div>
+</div>
+</div></article>
+
+<article class="band patch" id="p-2-2-30"><div class="wrap">
+<div class="phead"><div><p class="dv">2.2.30</p><p class="pmeta"><b>29 November 2026</b> · Server Lanjutan · 4 hero</p></div><div class="pcnt"></div></div>
+<div class="roster" data-v="2.2.30"></div>
+<p class="pending">Angka perubahan per hero belum dirilis di catatan ini.</p>
+<div class="cards">
+<div class="card lift"><h3>Uji efek: Lentera Bersinar</h3><ul><li>Pembawa lentera respawn jauh lebih cepat pada kematian pertama tiap ronde.</li><li>Pembawa lentera dapat emas ekstra besar dari minion, creep, serta kill dan assist hero.</li><li>Masih tahap uji; tersedia bergiliran selama periode pengujian.</li></ul></div>
+<div class="card lift"><h3>Kontrol</h3><ul><li>Indikator arah bidik muncul untuk beberapa hero walau Smart Targeting mati: tahan dan tarik tombol Basic Attack.</li><li>Opsi offset kamera tetap: ketuk tombol kamera kecil untuk menggeser kamera ke arah gerak, tahan untuk memilih arah lalu kunci.</li></ul></div>
+<div class="card lift"><h3>Mode baru: Bang Bang</h3><p>5v5 cepat tanpa batas role, dirilis 30 Oktober. Gold dan EXP dibagi penuh ke maksimal 2 pemain terdekat. Menit ke-8 kedua tim memanggil Golem dan semua dikurung di Mid Lane; kalahkan Golem musuh untuk menang.</p><ul><li><span class="k">Overdrive</span>: CDR dan attack speed naik, Overdrive Core berpindah tiap menit, semua dapat setelah menit 6.</li><li><span class="k">Skill Draft</span>: dapat 1 skill hero lain di menit 1, 4 dan 7.</li><li><span class="k">Physique</span>: selesaikan tugas untuk ramuan stat tanpa batas.</li></ul><p style="margin:8px 0 0">Varian bergilir tiap 3 hari.</p></div>
+</div>
+</div></article>
+
+<article class="band patch" id="p-2-2-23"><div class="wrap">
+<div class="phead"><div><p class="dv">2.2.23</p><p class="pmeta"><b>11 November 2026</b> · Server resmi · 13 hero · revamp Popol and Kupa</p></div><div class="pcnt"></div></div>
+<p class="why">Arah patch: menekan hero yang terlalu kuat, menaikkan yang jarang dipakai, dan mengembalikan marksman ke Gold Lane serta fighter ke EXP Lane, setelah tren fighter di Gold Lane dan tank roam di EXP Lane di peringkat tinggi.</p>
+<div class="roster" data-v="2.2.23"></div>
+<div class="cards">
+<div class="card lift rev"><img src="hero/94.jpg" alt="Popol and Kupa"><div><h3>Revamp Popol and Kupa</h3><ul><li>Popol bisa menunggangi Kupa untuk mengejar atau mundur (Skill 2), dapat perisai, Kupa regen HP selama ditunggangi.</li><li>HP Kupa naik mengikuti level Popol dan pulih di luar pertempuran.</li><li>Jebakan mengurangi Physical Defense musuh; batas jebakan aktif bertambah.</li><li>Ultimate: 9 detik mode Marah, Kupa pulih penuh dan berubah jadi Alpha Wolf.</li></ul></div></div>
+<div class="card lift"><h3>Item, talent, spell</h3><ul><li>Chastise Pauldron (nerf): efek pasif Chastise <span class="k">75% → 80%</span>, lebih lemah melawan hero attack speed.</li><li>Antique Cuirass (buff): pasif Deter mengurangi Physical Damage penyerang <span class="k">6% → 8%</span>.</li><li>Concussive Blast: <span class="k">7% → 8%</span> Total HP, tapi damage ke minion −50% agar tank tidak mudah clear EXP Lane.</li><li>Sprint: cooldown <span class="k">100 → 75 dtk</span>.</li></ul></div>
+<div class="card lift"><h3>Medan perang</h3><ul><li>Mythical Honor: emas ekstra minion pengepung Gold Lane <span class="k">40% → 60%</span>.</li><li>Golden Turret: bonus HP turret base <span class="k">1.000 → 2.000</span>; emas tim turret luar <span class="k">100 → 90</span>, turret dalam <span class="k">140 → 120</span>.</li><li>Healing Turtle: emas dan EXP dari Turtle musuh naik besar, dibagi ke sekutu terdekat, kira-kira setara satu gelombang minion.</li></ul></div>
+<div class="card lift"><h3>Sistem dan mode</h3><ul><li>Rumah Lelang menampilkan sumber item dari event Kartu Bang Bang.</li><li>Layar pilih mode baru dengan akses cepat ke mode Arcade; tata letak tablet diperbaiki.</li><li>Card Brawl, 20 Nov sampai 15 Des: pilih kartu acak di level tertentu, hingga 5 kali per laga.</li></ul></div>
+</div>
+<details><summary>Penyeimbangan Brawl: 19 nerf, 14 buff</summary>
+<div class="scroll"><table><thead><tr><th>Hero</th><th>Perubahan</th><th>Arah</th></tr></thead><tbody id="brawl"></tbody></table></div></details>
+</div></article>
+
+<article class="band patch" id="p-2-2-16a"><div class="wrap">
+<div class="phead"><div><p class="dv">2.2.16a</p><p class="pmeta"><b>14 Oktober 2026</b> · patch penyeimbang · 5 hero</p></div><div class="pcnt"></div></div>
+<p class="why">Patch kecil yang hanya menyentuh hero. Empat nerf mengincar hero dengan win rate tinggi: Rafaela (55,7%) dan Aulus (54,8%) turun paling jauh, masing-masing sekitar satu poin.</p>
+<div class="roster" data-v="2.2.16a"></div>
+</div></article>
+
+<article class="band patch" id="p-2-2-16"><div class="wrap">
+<div class="phead"><div><p class="dv">2.2.16</p><p class="pmeta"><b>16 September 2026</b> · Server resmi · 23 hero · ulang tahun ke-10, revamp Masha dan Bruno</p></div><div class="pcnt"></div></div>
+<p class="why">Arah patch: menaikkan jungler dan hero EXP Lane yang lemah. Untuk ulang tahun ke-10, artwork Masha, Bruno, Paquito, Kadita, Clint, Luo Yi, Brody dan Badang diperbarui. Buff tidak selalu menaikkan win rate: Lukas dan Kagura justru turun, sementara Hanabi naik setelah di-nerf. Melissa turun paling tajam, 2,7 poin.</p>
+<div class="roster" data-v="2.2.16"></div>
+<div class="cards">
+<div class="card lift rev"><img src="hero/88.jpg" alt="Masha"><div><h3>Revamp Masha</h3><ul><li>Kini berserker yang bertarung lama, bukan assassin split-push. Tetap punya 3 bar HP.</li><li>Damage skill meninggalkan Luka; Basic Attack dari arah Luka memecahnya dan memicu kondisi Feral: 3 serangan cakar jarak jauh plus ketahanan, attack speed dan kecepatan gerak.</li><li>Skill 2 menerjang ke target; cooldown reset tiap kehilangan satu bar HP. Ultimate: stun target, knockback musuh di sekitar.</li></ul></div></div>
+<div class="card lift rev"><img src="hero/12.jpg" alt="Bruno"><div><h3>Bruno dioptimalkan</h3><ul><li>Powerball mendarat sesuai kecepatan gerak, bertahan 3 dtk (dari 2), tidak lagi melewati tembok, tetap bisa dipakai saat terkena kontrol kecuali Silence.</li><li>Skill 2 kini murni untuk kejar atau kabur, ikut arah joystick, tanpa damage.</li><li>Ultimate memprioritaskan hero saat memantul dan mendorong target pertama ke jarak serang maksimal.</li></ul></div></div>
+</div>
+<div class="scroll lift" style="margin-top:12px"><table><thead><tr><th>Skill Bruno</th><th>Atribut</th><th>Lama</th><th>Baru</th></tr></thead><tbody>
+<tr><td>Skill 1</td><td>Damage dasar</td><td class="n">100–225</td><td class="n">75–150</td></tr>
+<tr><td>Skill 1</td><td>Mana</td><td class="n">60–85</td><td class="n">50–75</td></tr>
+<tr><td>Skill 2</td><td>Durasi stun</td><td class="n">0,5 dtk</td><td class="n">0,1 dtk</td></tr>
+<tr><td>Skill 2</td><td>Cooldown</td><td class="n">7 dtk</td><td class="n">9–7 dtk</td></tr>
+<tr><td>Skill 2</td><td>Mana</td><td class="n">60</td><td class="n">90</td></tr>
+<tr><td>Ultimate</td><td>Jarak cast</td><td class="n">5,6</td><td class="n">6</td></tr>
+<tr><td>Ultimate</td><td>Damage pukulan pertama</td><td class="n">250–450 +83%</td><td class="n">200–400 +80%</td></tr>
+<tr><td>Ultimate</td><td>Damage pantulan</td><td class="n">150–270 +50%</td><td class="n">100–200 +40%</td></tr>
+<tr><td>Ultimate</td><td>Knockback dan stun</td><td class="n">0,1 dtk</td><td class="n">0,5 dtk</td></tr>
+</tbody></table></div>
+<div class="cards">
+<div class="card lift"><h3>Ekonomi</h3><ul><li>Emas dasar Horned Lizard, Fire Beetle dan Lava Golem <span class="k">−13%</span>.</li><li>Bounty tim: selisih emas untuk bonus kill <span class="k">2.000 → 1.500</span>, comeback lebih mudah.</li><li>Pertumbuhan emas minion sedikit dikurangi.</li></ul></div>
+<div class="card lift"><h3>Peta tahunan 2026 (mulai 28 Sep)</h3><ul><li>Revealing Wisps: wisp yang bisa diambil untuk mengungkap musuh tersembunyi di dekatmu.</li><li>Healing Turtle: Turtle tidak lagi memberi perisai; Turtle sekutu muncul di lane terkuat musuh dan memulihkan HP hero di dekatnya.</li><li>Golden Turret: emas tim besar tiap turret hancur; HP turret dalam dan base naik.</li></ul></div>
+<div class="card lift"><h3>Mekanik dan kontrol</h3><ul><li>Basic Attack yang diperkuat skill kini bisa memukul turret dan memicu regen HP (Sun, Argus, Gusion, Thamuz, Dyrroth, Masha).</li><li>Prioritas target "HP Terendah" menjadi "HP Efektif Terendah", memperhitungkan penetrasi, defense dan HP; Karina, Karrie, Lesley dan Thamuz tetap memakai aturan lama.</li><li>Mythical Honor: Edith kembali ke nilai normal; cooldown Skill 2 Tigreal <span class="k">16–13 → 13–10 dtk</span>.</li></ul></div>
+<div class="card lift"><h3>Sistem</h3><ul><li>Season S41 berakhir 15 Sep, S42 mulai 16 Sep; skin musiman Popol and Kupa "Flamehide Thane".</li><li>Syarat buka mode: VS A.I. dan Custom di peringkat Elite, Magic Chess di Lv.12, 1v1 di Lv.25.</li><li>Kamp Pelatihan Multi Pemain, tombol Klaim Semua untuk pencapaian, pengingat stok di Rumah Lelang.</li></ul></div>
+</div>
+</div></article>
+
+<section class="band" id="arsip" style="border-top:1px solid var(--line)"><div class="wrap arch">
+<div><h2 class="sh">Arsip</h2><p class="lead">Situs sumber mengenali 342 patch MLBB, tetapi hanya 20 yang punya halaman ringkasan seperti di atas. Enam puluh patch lama lainnya (2.1.30a ke bawah sampai 1.8.18) tertaut ke Liquipedia atau Fandom. Data disinkronkan 30 November 2026.</p>
+<p style="margin:14px 0 0"><a href="https://mlbbdex.com/id/patch-notes">Buka arsip lengkap di MLBBDex ↗</a></p></div>
+<div class="figs"><div><b>342</b><span>patch dikenali</span></div><div><b>20</b><span>punya ringkasan</span></div><div><b>60</b><span>tertaut ke wiki</span></div></div>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">
+<p>Sumber: MLBBDex (mlbbdex.com/id/patch-notes), yang merangkum catatan patch resmi Moonton. Isi halaman ini ditulis ulang secara ringkas, bukan salinan. Gambar hero milik Moonton.</p>
+<p>Halaman pendamping: <a href="draft-counter.html">Draft Counter MLBB</a>.</p>
+</div></footer>
+<button id="totop" aria-label="Kembali ke atas">↑</button>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
+<script>
+{
+const P=[
+{v:'2.2.32',d:'2026-11-29',b:1,n:2,a:1,h:'Ixia',id:121,adv:1},
+{v:'2.2.30',d:'2026-11-29',b:2,n:2,a:0,h:'Atlas',id:93,adv:1},
+{v:'2.2.23',d:'2026-11-11',b:6,n:3,a:4,h:'Xavier',id:115},
+{v:'2.2.16a',d:'2026-10-14',b:1,n:4,a:0,h:'Kalea',id:128},
+{v:'2.2.16',d:'2026-09-16',b:12,n:6,a:5,h:'Aulus',id:108},
+{v:'2.1.95a',d:'2026-08-26',b:0,n:2,a:2,h:'Hanzo',id:69},
+{v:'2.1.95',d:'2026-08-04',b:1,n:1,a:0,h:'Kaja',id:62},
+{v:'2.1.90',d:'2026-07-02',b:7,n:4,a:0,h:'Baxia',id:87},
+{v:'2.1.88',d:'2026-06-17',b:26,n:11,a:5,h:'Hirara',id:133},
+{v:'2.1.67a',d:'2026-05-13',b:4,n:1,a:0,h:'Belerick',id:70},
+{v:'2.1.67',d:'2026-04-22',b:6,n:5,a:14,h:'Bruno',id:12},
+{v:'2.1.61',d:'2026-03-11',b:13,n:6,a:17,h:'Marcel',id:132},
+{v:'2.1.47',d:'2026-01-28',b:5,n:4,a:0,h:'Eudora',id:15},
+{v:'2.1.40a',d:'2025-12-31',b:4,n:5,a:0,h:'Akai',id:9},
+{v:'2.1.40',d:'2025-12-18',b:17,n:5,a:3,h:'Sora',id:131},
+{v:'1.9.47',d:'2025-02-17',b:19,n:9,a:2,h:'Masha',id:88},
+{v:'1.9.42',d:'2024-12-18',b:11,n:3,a:1,h:'Sun',id:27},
+{v:'1.9.20',d:'2024-09-18',b:8,n:8,a:4,h:'Nolan',id:122},
+{v:'1.8.92',d:'2024-06-19',b:15,n:7,a:4,h:'Chou',id:26},
+{v:'1.8.90',d:'2024-06-15',b:6,n:4,a:2,h:'Kagura',id:25}];
+const DETAIL=['2.2.32','2.2.30','2.2.23','2.2.16a','2.2.16'];
+const R={
+'2.2.32':{b:[['Ixia',121]],n:[['Popol and Kupa',94],['Atlas',93]],a:[['Dori',0,null,null,null,'hero baru']]},
+'2.2.30':{b:[['Atlas',93],['Aldous',64]],n:[['Dori'],['Masha',88]],a:[]},
+'2.2.23':{b:[['Xavier',115,0,52.6,52.6],['Lunox',68,.2,51.8,52.0],['Freya',22,.3,50.3,50.5],['Aldous',64,.4,53.2,53.7],['Kaja',62,0,49.6,49.6],['Melissa',114,.1,51.1,51.2]],n:[['Gloo',104,-.5,52.0,51.5],['Masha',88,-.6,59.1,58.5],['Atlas',93,-.2,50.4,50.1]],a:[['Lukas',127],['Karrie',40],['Kagura',25],['Uranus',59]]},
+'2.2.16a':{b:[['Kalea',128,.5,49.7,50.3]],n:[['Aulus',108,-1.3,54.8,53.5],['Hirara',133,-.6,50.6,50.1],['Eudora',15,-.3,50.7,50.4],['Rafaela',14,-1.0,55.7,54.7]],a:[]},
+'2.2.16':{b:[['Aulus',108,.3,58.2,58.5],['Argus',45,.4,55.2,55.6],['Aldous',64,.4,50.3,50.6],['Lukas',127,-.5,53.8,53.3],['Classic Akai'],['Kalea',128,.8,45.1,45.9],['Cici',123,0,49.4,49.3],['Alpha',28,.4,47.4,47.8],['Kagura',25,-.1,52.2,52.1],['Edith',111,0,52.7,52.8],['Karina',8,0,47.6,47.6],['Kaja',62,.1,49.7,49.8]],n:[['Classic Zilong'],['Melissa',114,-2.7,51.3,48.6],['Miya',1,-.6,50.0,49.3],['Hanabi',60,.3,51.6,51.9],['Yi Sun-shin',30,-.7,50.8,50.0],['Paquito',103,-.2,50.7,50.4]],a:[['Odette',46],['Sun',27],['Marcel',132],['Kadita',75],['Hylos',49]]}};
+const BRAWL=[['Bruno','Damage −10% → −12%; baru: DMG diterima +4%',0],['Edith','DMG diterima +4% → +8%',0],['Phoveus','DMG diterima +6% → +10%',0],['Aulus','DMG diterima +4% → +8%',0],['Cyclops','DMG diterima +6% → +10%',0],['Lukas','Damage −2% → −6%',0],['Terizla','DMG diterima +14% → +18%',0],['Cici','DMG diterima −8% → −4%',0],['Martis','Damage +6% → +4%',0],['Yu Zhong','DMG diterima −4% → −2%',0],['Rafaela','DMG diterima +10% → +12%',0],['Natan','DMG diterima +8% → +10%',0],['Barats','Baru: damage −2%',0],['Minotaur','DMG diterima +8% → +4%; baru: penyembuhan −6%',0],['Hilda','DMG diterima −8% → −6%',0],['Brody','Baru: DMG diterima +2%',0],['Valir','Baru: DMG diterima +2%',0],['Roger','DMG diterima −6% → −4%',0],['Popol and Kupa','Baru: DMG diterima +2%',0],['Lunox','Baru: DMG diterima −2%',1],['Melissa','Damage −12% → −10%',1],['Gatotkaca','DMG diterima +10% → +8%',1],['Helcurt','Damage +10% → +12%',1],['Joy','Damage +10% → +12%',1],['Lancelot','DMG diterima −4% → −6%',1],['Aamon','Baru: DMG diterima −2%',1],['Luo Yi','DMG diterima −2% → −4%',1],['Chip','Damage +6% → +8%',1],['Yi Sun-shin','Baru: DMG diterima −4%',1],['Zhuxin','Damage +16% → +20%',1],['Franco','DMG skill +10%',1],['Masha','Baru: DMG diterima −4%',1],['Nolan','Biaya energi Skill 1 dan 2 dikurangi',1]];
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const BL=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const dt=s=>{const [y,m,d]=s.split('-');return `${+d} ${BL[m-1]} ${y}`};
+const slug=v=>v.replace(/\./g,'-');
+const num=x=>x.toFixed(1).replace('.',',');
+const tot=p=>p.b+p.n+p.a;
+const MAX=Math.max(...P.map(tot));
+const C={b:'var(--up)',n:'var(--down)',a:'var(--adj)'};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sum=k=>P.reduce((s,p)=>s+p[k],0);
+$('#sB').textContent=sum('b');$('#sN').textContent=sum('n');$('#sA').textContent=sum('a');
+
+/* rhythm chart, oldest left */
+const chart=$('#chart'),old=[...P].reverse(),KEY=['1.8.90','2.1.40','2.1.88','2.2.32'];
+let cols=[],tmpl=[];
+old.forEach((p,i)=>{
+  if(p.v==='2.1.40'){cols.push('<div class="gapc" aria-hidden="true"></div>');tmpl.push('.6fr')}
+  const t=tot(p),y=p.d.slice(0,4),first=i===0||old[i-1].d.slice(0,4)!==y;
+  const seg=['b','n','a'].map(k=>p[k]?`<i style="height:${p[k]/t*100}%;background:${C[k]}"></i>`:'').join('');
+  cols.push(`<button class="col${KEY.includes(p.v)?' key':''}${t===MAX?' max':''}" data-v="${p.v}" aria-label="Patch ${p.v}, ${dt(p.d)}: ${p.b} buff, ${p.n} nerf, ${p.a} penyesuaian" title="${p.v} · ${dt(p.d)} · ▲${p.b} ▼${p.n} ~${p.a}"><span class="plot"><span class="stk" style="height:${t/MAX*100}%"><span class="val">${t}</span>${seg}</span></span><span class="lab"><span>${p.v}</span>${first?`<span class="yr">${y}</span>`:''}</span></button>`);
+  tmpl.push('1fr');
+});
+chart.style.gridTemplateColumns=tmpl.map(x=>`minmax(0,${x})`).join(' ');
+chart.innerHTML=cols.join('');
+const fit=()=>chart.classList.toggle('tight',chart.clientWidth/21<48);
+const roC=new ResizeObserver(fit);roC.observe(chart);
+
+/* timeline */
+const tl=$('#tl');
+tl.insertAdjacentHTML('beforeend',P.map((p,i)=>{
+  const t=tot(p),has=DETAIL.includes(p.v);
+  const row=`<li class="row" id="t-${slug(p.v)}" data-i="${i}"><span class="dot"></span><div class="rc cut lift">
+<div><time datetime="${p.d}">${dt(p.d)}</time><p class="ver">${p.v}${p.adv?'<span class="tag">Lanjutan</span>':''}</p></div>
+<div class="cntw"><div class="cnt"><span class="up">▲ ${p.b}</span><span class="down">▼ ${p.n}</span><span class="adj">~ ${p.a}</span><span class="tot">${t} hero</span></div>
+<div class="sbar" style="width:${Math.max(8,t/MAX*100)}%">${['b','n','a'].map(k=>p[k]?`<i style="flex:${p[k]};background:${C[k]}"></i>`:'').join('')}</div>
+<p class="feat">Sorotan hero: ${esc(p.h)}${has?`<a href="#p-${slug(p.v)}">Detail ↓</a>`:''}</p></div>
+<img class="thumb" src="hero/${p.id}.jpg" alt="" loading="lazy">
+</div></li>`;
+  return p.v==='1.9.47'?`<li class="row gaprow"><span class="dot"></span><div class="rc cut">Februari sampai Desember 2025: situs sumber tidak punya halaman ringkasan; patch di antaranya hanya ada di arsip yang tertaut ke Liquipedia atau Fandom.</div></li>`+row:row;
+}).join(''));
+
+/* rosters */
+const avatar=(nm,id)=>id?`<span class="av"><img src="hero/${id}.jpg" alt="" loading="lazy"></span>`:`<span class="av">${esc(nm.includes(' ')?nm.split(' ').map(w=>w[0]).join('').slice(0,2):nm.slice(0,2))}</span>`;
+const chip=(h,k)=>{const [nm,id,d,b,a,x]=h;
+  const dd=d==null?'':`<span class="d ${d>0?'up':d<0?'down':'d0'}">${d>0?'+':d<0?'−':'±'}${num(Math.abs(d))}</span>`;
+  const wr=b==null?(x?`<span class="wr">${esc(x)}</span>`:''):`<span class="wr">WR ${num(b)} → ${num(a)}%</span>`;
+  return `<div class="chip lift" style="--rim:${C[k]}">${avatar(nm,id)}<div><div class="nm">${esc(nm)}</div>${wr}</div>${dd}</div>`};
+const GN={b:['up','▲ Buff'],n:['down','▼ Nerf'],a:['adj','~ Penyesuaian']};
+$$('.roster').forEach(el=>{const r=R[el.dataset.v];
+  el.innerHTML=['b','n','a'].filter(k=>r[k].length).map(k=>`<div class="grp"><h3 class="${GN[k][0]}">${GN[k][1]} <span class="n">${r[k].length}</span></h3><div class="chips">${r[k].map(h=>chip(h,k)).join('')}</div></div>`).join('');
+  const p=P.find(q=>q.v===el.dataset.v);
+  el.parentNode.querySelector('.pcnt').innerHTML=`<div class="up"><b>${p.b}</b><span>buff</span></div><div class="down"><b>${p.n}</b><span>nerf</span></div><div class="adj"><b>${p.a}</b><span>penyesuaian</span></div>`;
+});
+$('#brawl').innerHTML=BRAWL.map(([h,c,u])=>`<tr><td>${esc(h)}</td><td>${esc(c)}</td><td class="n ${u?'up':'down'}">${u?'▲ buff':'▼ nerf'}</td></tr>`).join('');
+
+/* sticky "now" panel + active row */
+const rows=$$('.row[data-i]'),nowA=$('#nowA'),nowB=$('#nowB');let cur=-1,front=nowA;
+nowB.style.opacity=0;
+const setNow=i=>{if(i===cur)return;cur=i;const p=P[i];
+  rows.forEach(r=>{const k=+r.dataset.i;r.classList.toggle('on',k===i);r.classList.toggle('past',k<i)});
+  $('#nowV').textContent=p.v;$('#nowD').textContent=`${dt(p.d)} · ${tot(p)} hero · ${p.h}`;
+  $('#nowBar').innerHTML=['b','n','a'].map(k=>p[k]?`<i style="flex:${p[k]};background:${C[k]}"></i>`:'').join('');
+  const back=front===nowA?nowB:nowA;back.src=`hero/${p.id}.jpg`;
+  if(window.gsap&&!RM){gsap.fromTo(back,{opacity:0,scale:1.06},{opacity:1,scale:1,duration:.5,ease:'power2.out'});gsap.to(front,{opacity:0,duration:.4})}
+  else{back.style.opacity=1;front.style.opacity=0}
+  front=back;};
+setNow(0);
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)setNow(+e.target.dataset.i)}),{rootMargin:'-45% 0px -54% 0px'});
+rows.forEach(r=>io.observe(r));
+const navs=$$('.top nav a'),secs=navs.map(a=>$(a.getAttribute('href')));
+const navOf=el=>el.classList.contains('patch')?secs.indexOf($('#detail')):secs.indexOf(el);
+const io2=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){const i=navOf(e.target);navs.forEach((a,k)=>a.classList.toggle('on',k===i))}}),{rootMargin:'-40% 0px -59% 0px'});
+[...secs,...$$('.patch')].forEach(s=>s&&io2.observe(s));
+
+/* smooth scroll: Lenis driven by the GSAP ticker */
+let lenis=null;
+if(!RM&&window.Lenis){
+  lenis=new Lenis({lerp:.09,wheelMultiplier:1});
+  if(window.gsap&&window.ScrollTrigger){lenis.on('scroll',ScrollTrigger.update);gsap.ticker.add(t=>lenis.raf(t*1000));gsap.ticker.lagSmoothing(0)}
+  else{const raf=t=>{lenis.raf(t);requestAnimationFrame(raf)};requestAnimationFrame(raf)}
+}
+const hh=()=>$('.top').offsetHeight+10;
+const go=(el,flash)=>{if(!el)return;
+  const off=el.classList.contains('row')?Math.round(innerHeight*.4):hh();
+  if(lenis)lenis.scrollTo(el,{offset:-off,duration:1.2,easing:t=>1-Math.pow(1-t,4)});
+  else scrollTo({top:el.getBoundingClientRect().top+scrollY-off,behavior:RM?'auto':'smooth'});
+  if(flash){el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),1600)}};
+document.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;const el=$(a.getAttribute('href'));if(!el)return;e.preventDefault();go(el)});
+chart.addEventListener('click',e=>{const c=e.target.closest('.col');if(c)go($('#t-'+slug(c.dataset.v)),true)});
+const tt=$('#totop');tt.addEventListener('click',()=>go($('#top')));
+const prog=$('#prog');
+const onScroll=()=>{const m=document.documentElement.scrollHeight-innerHeight,y=scrollY;prog.style.transform=`scaleX(${m>0?Math.min(1,y/m):0})`;tt.classList.toggle('show',y>innerHeight)};
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+if(/^#[\w-]+$/.test(location.hash)){const el=$(location.hash);if(el)setTimeout(()=>go(el),60)}
+
+/* scroll-linked motion */
+if(window.gsap&&window.ScrollTrigger&&!RM){
+  gsap.registerPlugin(ScrollTrigger);
+  gsap.from('.col .stk i',{scaleY:0,duration:.7,ease:'power3.out',stagger:.03,delay:.15});
+  gsap.to('.latest .art',{yPercent:10,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}});
+  gsap.fromTo('#fill',{scaleY:0},{scaleY:1,ease:'none',scrollTrigger:{trigger:'#tl',start:'top 50%',end:'bottom 50%',scrub:.4}});
+  $$('.patch').forEach(s=>{gsap.fromTo(s.querySelector('.dv'),{x:-24},{x:24,ease:'none',scrollTrigger:{trigger:s,start:'top bottom',end:'bottom top',scrub:.6}})});
+  const below=$$('.lift').filter(el=>el.getBoundingClientRect().top>innerHeight);
+  gsap.set(below,{y:26});
+  ScrollTrigger.batch(below,{start:'top 94%',once:true,onEnter:b=>gsap.to(b,{y:0,duration:.7,ease:'power3.out',stagger:.04,overwrite:true})});
+  if(document.fonts)document.fonts.ready.then(()=>ScrollTrigger.refresh());
+}
+}
+</script>

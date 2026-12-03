@@ -5,3 +5,6 @@
 !/ens/
 !/hero/
 .DS_Store
+!/draft-counter.html
+!/patch-notes.html
+!/data.json

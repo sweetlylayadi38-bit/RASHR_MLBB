@@ -2,6 +2,12 @@
 
 Ensiklopedia Mobile Legends: Bang Bang berbahasa Indonesia: hero, counter, tier list (versi Ko Lius, gabungan beberapa situs, dan angka per rank), statistik, item, emblem, dan spell.
 
+Halaman:
+
+- `index.html`: ensiklopedia RASHR MLBB.
+- `draft-counter.html`: simulasi draft dan saran counter.
+- `patch-notes.html`: ringkasan catatan patch.
+
 Data dimuat dengan `fetch`, jadi buka lewat server, bukan dobel-klik file:
 
 ```bash
