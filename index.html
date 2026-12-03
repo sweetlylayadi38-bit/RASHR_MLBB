@@ -1,0 +1,1202 @@
+<!doctype html><html lang="id"><head><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8">
+<title>RASHR MLBB</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Extra+Condensed:wght@700;800;900&family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday reference for ranked players: dense, fast to scan, numbers first
+   IDEA the in-game hero and armory screens: navy night, gold marks the pick, blue = kuat, red = lemah
+   PICTURE the hero sheet: tall portrait card beside a huge win-rate figure and per-rank bars; lists are portrait grids and tier rows
+   COLOUR night #06080f, panels #0f1529, gold #f5c451, blue #3d8bff, red #ff4d5e
+   TYPE Saira Extra Condensed italic 900 + Barlow Condensed 700 + Inter
+   LAYOUT laptop: title row with rank picker, tabs, then the view (detail = portrait | figures | rank bars); phone: stacked, portrait beside name */
+:root{color-scheme:dark;--bg:#06080f;--ink:#eef2fb;--soft:#cdd5ea;--mute:#97a3c0;--dim:#5b6a8f;--line:#1f2847;--panel:#0f1529;--deep:#0a0f1f;--red:#ff4d5e;--redtext:#ff8590;--blue:#3d8bff;--bluetext:#7cb0ff;--gold:#f5c451;--goldink:#06080f;--redsoft:#1b0e18;--bluesoft:#0b1530;--cut:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));--disp:"Saira Extra Condensed","Barlow Condensed","Arial Narrow",sans-serif;--cond:"Barlow Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:12px}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+a{color:inherit}
+img{display:block}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.band{padding-block:clamp(16px,2.6vw,30px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.panel,.filters button,.seg,select,input[type=search],.subtabs,.card,.portrait,.trow,.kc,.tblwrap,.itl,.ec,.sk,.empty{clip-path:var(--cut)}
+
+/* header */
+.head{background:linear-gradient(180deg,#0c1328,var(--bg));margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + clamp(18px,3vw,34px));padding-bottom:0}
+.headrow{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 28px}
+.brand{display:flex;align-items:center;gap:14px}
+.mark{flex:none;display:block;width:clamp(52px,5.6vw,68px);aspect-ratio:1;padding:2px;background:var(--gold);clip-path:var(--cut)}
+.mark img{width:100%;height:100%;object-fit:cover;clip-path:var(--cut)}
+h1{font:italic 900 clamp(38px,5.6vw,62px)/.92 var(--disp);text-transform:uppercase;letter-spacing:-.01em;margin:0}
+h1 em{font-style:inherit;color:var(--gold)}
+.meta{color:var(--mute);font-size:15px;margin:4px 0 0}
+.rankpick{display:flex;align-items:center;gap:10px}
+.rkico{width:42px;height:42px;display:grid;place-items:center}
+.rkico img{width:42px;height:42px;object-fit:contain}
+.rkico svg{width:30px;height:30px}
+.lbl{font:600 13px/1.2 Inter,sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.05em}
+select,input[type=search]{font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+select{min-height:44px;padding-right:30px}
+select:focus,input[type=search]:focus{outline:none;border-color:var(--gold)}
+input[type=search]{width:100%}
+.tabs{display:flex;flex-wrap:wrap;column-gap:clamp(16px,2.6vw,30px);border-bottom:1px solid var(--line);margin-top:20px}
+.tabs button{font:italic 900 clamp(22px,3vw,30px)/1 var(--disp);text-transform:uppercase;letter-spacing:-.01em;padding:8px 2px 10px;background:none;border:0;color:var(--dim);border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected=true]{color:var(--gold);border-color:var(--gold)}
+
+/* shared */
+.dh{font:italic 900 clamp(30px,4vw,44px)/1 var(--disp);text-transform:uppercase;letter-spacing:-.01em;margin:0}
+.vhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:6px 28px;margin-bottom:16px}
+.vhead .meta{max-width:64ch}
+h3{font:700 20px/1.15 var(--cond);text-transform:uppercase;letter-spacing:.01em;margin:0 0 10px}
+h4{font:700 16px/1.2 var(--cond);text-transform:uppercase;letter-spacing:.02em;color:var(--mute);margin:16px 0 6px}
+.panel{padding:16px;border:1px solid var(--line);background:var(--deep)}
+.tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 16px;align-items:center;margin-bottom:10px}
+.sortpick{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.filters button{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:4px 12px;border:0;background:var(--panel);font-size:14px;white-space:nowrap}
+.filters button img{width:20px;height:20px}
+.filters button:hover{background:var(--line)}
+.filters button.on{background:var(--gold);color:var(--goldink);font-weight:600}
+.count{color:var(--mute);font-size:14px;margin:4px 0 12px}
+.empty{padding:28px 16px;background:var(--deep);border:1px dashed var(--line);color:var(--mute);text-align:center}
+.link{background:none;border:0;padding:0;color:var(--gold);text-decoration:underline;font-weight:600}
+.tier{display:inline-grid;place-items:center;min-width:28px;padding:2px 6px;font:700 14px/1.2 var(--cond);background:var(--tc,#2a3352);color:var(--tk,#eef2fb);white-space:nowrap}
+[data-t="S+"]{--tc:#f5c451;--tk:#06080f}[data-t="S"]{--tc:#f0973a;--tk:#06080f}[data-t="A"]{--tc:#3d8bff;--tk:#fff}[data-t="B"]{--tc:#46547e;--tk:#fff}[data-t="C"]{--tc:#283150;--tk:#c5cde3}
+.av{flex:none;position:relative;display:block;width:36px;height:36px;border-radius:50%;overflow:hidden;background:var(--rc,#1f2847);box-shadow:0 0 0 2px var(--rc,#1f2847)}
+.av img{width:100%;height:100%;object-fit:cover;object-position:50% 16%}
+.err{color:var(--redtext)}
+.fb{display:inline-block;margin:0 0 10px;padding:4px 10px;font-size:14px;color:var(--gold);background:#17140a}
+.view[hidden]{display:none}
+
+/* hero list */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:10px}
+.card{position:relative;display:block;aspect-ratio:160/246;overflow:hidden;text-decoration:none;background:radial-gradient(120% 90% at 50% 18%,color-mix(in srgb,var(--rc) 70%,#fff 6%),color-mix(in srgb,var(--rc) 22%,var(--deep)) 72%)}
+.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 18%;transition:transform .25s}
+.card::after{content:"";position:absolute;inset:48% 0 0;background:linear-gradient(transparent,rgba(6,8,15,.95) 68%)}
+.card::before{content:"";position:absolute;inset:0;z-index:3;border:2px solid transparent;pointer-events:none}
+.card:hover::before,.card:focus-visible::before{border-color:var(--gold)}
+.card:hover img{transform:scale(1.04)}
+.card .tb{position:absolute;top:6px;left:6px;z-index:2}
+.card .cn{position:absolute;left:9px;right:6px;bottom:27px;z-index:2;font:700 19px/1 var(--cond);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .cw{position:absolute;left:9px;right:6px;bottom:8px;z-index:2;font-size:13px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* hero detail */
+.back{display:inline-flex;align-items:center;gap:6px;min-height:40px;color:var(--mute);text-decoration:none;font-weight:600;font-size:15px}
+.back:hover{color:var(--gold)}
+.dtop{display:grid;grid-template-columns:200px minmax(0,1fr) minmax(0,340px);gap:clamp(16px,2.6vw,34px);align-items:start}
+.portrait{margin:0;position:relative;aspect-ratio:160/260;overflow:hidden;background:radial-gradient(120% 90% at 50% 20%,color-mix(in srgb,var(--rc) 72%,#fff 8%),color-mix(in srgb,var(--rc) 24%,var(--deep)) 72%)}
+.portrait img{width:100%;height:100%;object-fit:cover}
+.eyebrow{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+.eyebrow span{display:inline-flex;align-items:center;gap:5px;padding:2px 9px 2px 4px;font-size:13px;background:var(--panel);border:1px solid var(--line);white-space:nowrap}
+.eyebrow span.r{padding-left:9px;border-color:color-mix(in srgb,var(--rc) 70%,var(--line));color:color-mix(in srgb,var(--rc) 45%,#fff)}
+.eyebrow img{width:18px;height:18px}
+.hname{font:italic 900 clamp(48px,7.4vw,92px)/.86 var(--disp);text-transform:uppercase;letter-spacing:-.015em;margin:12px 0 6px}
+.htitle{color:var(--mute);margin:0;font-size:16px}
+.kpis{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 28px;margin:18px 0 16px}
+.kpi b{display:block;margin-top:4px;font:italic 900 34px/1 var(--disp);white-space:nowrap}
+.kpi.big b{font-size:clamp(56px,6.4vw,78px);line-height:.9;color:var(--gold)}
+.kpi.big sup{font-size:.45em;margin-left:2px}
+.kpi .tier{font-size:24px;padding:3px 10px;font-style:normal}
+.tnote{border-left:3px solid var(--gold);padding:4px 0 4px 12px;margin:0;color:var(--soft);max-width:62ch}
+.low{color:var(--gold);font-size:14px;margin:8px 0 0}
+.rbars h3{margin-bottom:6px}
+.rb{display:grid;grid-template-columns:minmax(0,112px) minmax(0,1fr) 56px 34px;gap:10px;align-items:center;width:100%;min-height:40px;padding:6px 8px;border:0;background:none;text-align:left;font-size:14px}
+.rb:hover{background:var(--panel)}
+.rb.on{background:var(--panel);box-shadow:inset 3px 0 0 var(--gold)}
+.rb .rbn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rb .bar{position:relative;height:8px;background:#141b34}
+.rb .bar i{position:absolute;top:0;bottom:0;left:0;background:var(--blue)}
+.rb.on .bar i{background:var(--gold)}
+.rb .bar::after{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:1px;background:var(--dim)}
+.rb b{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right}
+.rb .tier{font-size:13px;min-width:30px}
+.scale{display:grid;grid-template-columns:minmax(0,112px) minmax(0,1fr) 56px 34px;gap:10px;padding:2px 8px 0;color:var(--dim);font-size:13px}
+.scale .sc{display:flex;justify-content:space-between;margin:0 -10px}
+.subtabs{display:flex;flex-wrap:wrap;gap:4px;padding:4px;background:var(--panel);margin:24px 0 18px}
+.subtabs button{flex:1 1 auto;min-height:44px;padding:0 14px;border:0;background:none;font:700 17px var(--cond);text-transform:uppercase;color:var(--dim);white-space:nowrap}
+.subtabs button:hover{color:var(--ink)}
+.subtabs button[aria-selected=true]{background:var(--line);color:var(--gold)}
+
+.ring{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;align-items:start}
+.lead{font-size:19px;line-height:1.45;margin:0 0 12px;max-width:62ch}
+.prose p{margin:0 0 12px;color:var(--soft);max-width:68ch}
+.pc2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.pros h3{color:var(--bluetext)}.cons h3{color:var(--redtext)}
+.ticks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ticks li{position:relative;padding-left:18px;color:var(--soft);font-size:15px}
+.ticks li::before{content:"";position:absolute;left:0;top:.55em;width:8px;height:8px;background:currentColor;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%)}
+.pros li::before{color:var(--blue)}.cons li::before{color:var(--red)}
+.src{font-size:13px;color:var(--dim);margin:12px 0 0}
+.glance dl{margin:0;display:grid;gap:16px}
+.glance dd{margin:8px 0 0}
+.avrow{display:flex;flex-wrap:wrap;gap:8px}
+.avrow a{display:inline-flex;align-items:center;gap:8px;padding:3px 10px 3px 3px;background:var(--panel);border-radius:999px;text-decoration:none;font-size:14px;white-space:nowrap}
+.avrow a .av{width:30px;height:30px}
+.avrow a small{color:var(--mute);font-size:13px}
+.avrow a.neg small{color:var(--redtext)}.avrow a.pos small{color:var(--bluetext)}
+.rel{margin-top:18px}
+.rel p{margin:8px 0 6px;font-size:14px;color:var(--mute)}
+
+.c3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.c3 h3.b{color:var(--bluetext)}.c3 h3.r{color:var(--redtext)}.c3 h3.g{color:var(--gold)}
+.mrow{display:grid;grid-template-columns:36px minmax(0,1fr) auto;grid-template-areas:"a n v" "a b b";gap:4px 10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);text-decoration:none}
+.mrow:first-of-type{border-top:0}
+.mrow:hover .nm{color:var(--gold)}
+.mrow .av{grid-area:a}.mrow .nm{grid-area:n;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mrow b{grid-area:v;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mbar{grid-area:b;height:6px;background:#141b34;overflow:hidden}
+.mbar i{display:block;height:100%}
+.mrow.pos b{color:var(--bluetext)}.mrow.pos .mbar i{background:var(--blue)}
+.mrow.neg b{color:var(--redtext)}.mrow.neg .mbar i{background:var(--red)}
+.mrow.duo b{color:var(--gold)}.mrow.duo .mbar i{background:var(--gold)}
+.mnote{font-size:13px;color:var(--mute);margin:12px 0 0}
+
+.seg{display:flex;flex-wrap:wrap;gap:4px;padding:4px;background:var(--panel);margin-bottom:14px}
+.seg button{flex:1 1 auto;display:inline-flex;justify-content:center;align-items:center;gap:8px;min-height:42px;padding:0 12px;border:0;background:none;font:700 17px var(--cond);text-transform:uppercase;color:var(--dim);white-space:nowrap}
+.seg button img{width:22px;height:22px}
+.seg button.on{background:var(--line);color:var(--ink)}
+.builds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.bcard header{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-bottom:14px}
+.bn{font:italic 900 26px/1 var(--disp);text-transform:uppercase}
+.bw{color:var(--gold);font-weight:600;white-space:nowrap}
+.bp{color:var(--mute);font-size:14px;white-space:nowrap}
+.bitems{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px}
+.bitems.six{grid-template-columns:repeat(6,minmax(0,1fr))}
+.it{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:13px;line-height:1.2;text-decoration:none}
+a.it:hover .in{color:var(--gold)}
+.ii{position:relative;width:52px;height:52px}
+.ii img{width:52px;height:52px;border-radius:9px;background:var(--panel)}
+.ii img.mod{position:absolute;right:-7px;bottom:-7px;width:24px;height:24px;border-radius:50%;box-shadow:0 0 0 2px var(--deep)}
+.in small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.bmeta{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.ch{display:inline-flex;align-items:center;gap:6px;padding:3px 10px 3px 3px;background:var(--panel);border-radius:999px;font-size:13px;white-space:nowrap}
+.ch img,.ch .noimg{width:24px;height:24px;border-radius:50%}
+.ch .noimg{display:inline-block;background:var(--line)}
+.ch.sp{color:var(--bluetext)}.ch.em{color:var(--gold)}
+.guide{margin-top:14px}
+.guide .meta{font-size:14px;margin:-4px 0 14px}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:14px}
+.notes p{margin:0;color:var(--soft);font-size:15px}
+
+.skills{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.sk{display:grid;grid-template-columns:64px minmax(0,1fr);gap:16px;padding:16px;background:var(--deep);border:1px solid var(--line)}
+.sk img{width:64px;height:64px;border-radius:12px;background:var(--panel)}
+.sk h3{margin:3px 0 6px;font-size:22px}
+.sk p{margin:0;color:var(--soft);max-width:82ch}
+.sk .short{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);color:var(--bluetext)}
+
+.attr{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px;align-items:start}
+.stt0{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.stt0 th,.stt0 td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
+.stt0 th{font:700 15px var(--cond);text-transform:uppercase;color:var(--mute)}
+.stt0 th:first-child,.stt0 td:first-child{text-align:left}
+.stt0 td.txt{text-align:right;white-space:normal;font-size:14px}
+.rate{display:grid;grid-template-columns:minmax(0,130px) minmax(0,1fr) 24px;gap:12px;align-items:center;margin-bottom:10px;font-size:15px}
+.pips{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:3px}
+.pips i{height:10px;background:#141b34}
+.pips i.on{background:var(--gold)}
+.info{display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px 16px;margin:0;font-size:15px}
+.info dt{color:var(--mute)}.info dd{margin:0}
+
+/* tier list */
+.how{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;padding:14px 16px;margin-bottom:14px;background:var(--deep);border-left:3px solid var(--gold)}
+.how p{margin:0;color:var(--soft);font-size:15px}
+.how .f{font:italic 900 26px/1 var(--disp);color:var(--gold);white-space:nowrap}
+.trow{display:grid;grid-template-columns:150px minmax(0,1fr);margin-bottom:8px;border:1px solid var(--line);background:var(--deep)}
+.tlab{display:flex;flex-direction:column;gap:6px;padding:14px;background:var(--tc);color:var(--tk)}
+.tlab b{font:italic 900 56px/.85 var(--disp)}
+.tlab span{font-size:13px;line-height:1.3}
+.tlab .n{font-weight:600;white-space:nowrap}
+.ttiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:4px;padding:10px;align-content:start}
+.ttiles>p{grid-column:1/-1}
+.tt{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 4px;text-decoration:none;font-size:13px;text-align:center}
+.tt:hover{background:var(--panel)}
+.tt .av{width:54px;height:54px}
+.tt .tn{max-width:100%;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tt .tw{color:var(--mute);font-variant-numeric:tabular-nums}
+.ast{color:var(--gold)}
+
+/* statistics */
+.kpirow{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:16px}
+.kc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 14px;align-items:center;padding:14px;background:var(--deep);border:1px solid var(--line);text-decoration:none}
+.kc .av{width:56px;height:56px;grid-row:span 3}
+.kc b{font:italic 900 36px/1 var(--disp);color:var(--gold)}
+.kc .nm{font-weight:600}
+.kc:hover{border-color:var(--gold)}
+.tblwrap{overflow-x:auto;border:1px solid var(--line);background:var(--deep)}
+.stt{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.stt th{background:var(--panel);text-align:right;padding:0;white-space:nowrap}
+.stt th:nth-child(-n+2),.stt td:nth-child(-n+2){text-align:left}
+.stt th button,.stt th span{display:block;width:100%;padding:11px 10px;border:0;background:none;font:700 15px var(--cond);text-transform:uppercase;color:var(--mute);text-align:inherit;white-space:nowrap}
+.stt th button:hover{color:var(--ink)}
+.stt th[aria-sort] button{color:var(--gold)}
+.stt td{padding:7px 10px;border-top:1px solid var(--line);text-align:right;white-space:nowrap}
+.stt td.rk{color:var(--dim);width:1%}
+.stt td.h a{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:600}
+.stt td.h a:hover{color:var(--gold)}
+.stt td.h small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.stt td.sm{color:var(--soft);font-size:14px}
+.wcell{display:inline-flex;align-items:center;gap:10px}
+.wb{position:relative;width:64px;height:6px;background:#141b34}
+.wb::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--dim)}
+.wb i{position:absolute;top:0;bottom:0}
+
+/* items */
+.iwork{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,420px);gap:24px;align-items:start}
+.igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(106px,1fr));gap:6px}
+.itl{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 4px 9px;border:1px solid var(--line);background:var(--deep);font-size:13px;line-height:1.2;text-align:center}
+.itl img{width:46px;height:46px;border-radius:9px}
+.itl .ip{color:var(--gold);font-variant-numeric:tabular-nums}
+.itl:hover{border-color:var(--mute)}
+.itl.on{border-color:var(--gold);background:#15130b}
+.idet{position:sticky;top:12px}
+.ihead{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;align-items:center}
+.ihead img{width:76px;height:76px;border-radius:14px}
+.iname{font:italic 900 clamp(30px,3.4vw,40px)/.95 var(--disp);text-transform:uppercase;margin:4px 0}
+.price{color:var(--gold);font-weight:600;margin:0}
+.idet .lead{font-size:17px;margin:14px 0 0}
+.idet p{margin:0;color:var(--soft);font-size:15px}
+.bonus{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.bonus li{padding:3px 10px;background:var(--panel);font-size:14px;white-space:nowrap}
+.recipe{display:flex;flex-wrap:wrap;gap:10px}
+.recipe a{display:flex;align-items:center;gap:8px;padding:4px 10px 4px 4px;background:var(--panel);text-decoration:none;font-size:14px}
+.recipe a:hover{color:var(--gold)}
+.recipe img{width:32px;height:32px;border-radius:6px}
+.urow{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:2px 10px;align-items:center;padding:7px 0;border-top:1px solid var(--line);text-decoration:none;font-size:14px}
+.urow:first-child{border-top:0}
+.urow .av{width:32px;height:32px;grid-row:span 2}
+.urow .nm{font-weight:600}
+.urow small{color:var(--mute);font-size:13px}
+.urow b{grid-row:span 2;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.urow b small{display:block;font-weight:400}
+.urow:hover .nm{color:var(--gold)}
+
+/* emblem & spell */
+.esec{margin-top:26px}
+.esec>.meta{margin:-4px 0 12px;max-width:70ch}
+.egrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+#gEmb{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.ec{display:grid;grid-template-columns:56px minmax(0,1fr);gap:4px 14px;align-content:start;padding:14px;background:var(--deep);border:1px solid var(--line);transition:opacity .2s}
+.ec>img{width:56px;height:56px;border-radius:50%;grid-row:span 5}
+.ec.dim{opacity:.32}
+.ec h3{margin:0;font-size:21px}
+.ec p{margin:0;font-size:14px;color:var(--soft)}
+.ec .fit{color:var(--mute);font-size:13px}
+.ec .cd{color:var(--gold);font-weight:600;font-size:14px}
+.use{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;font-size:13px;color:var(--mute)}
+.use a{display:block;border-radius:50%}
+.use .av{width:28px;height:28px;box-shadow:0 0 0 1px var(--rc)}
+
+/* counter finder */
+.cwork{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:24px;align-items:start}
+.cpick{position:sticky;top:12px}
+.foes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:8px}
+.fo{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px 9px;border:1px solid var(--line);background:var(--deep);font-size:13px;line-height:1.15;text-align:center;clip-path:var(--cut)}
+.fo .av{width:52px;height:52px}
+.fo .fn{max-width:100%;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fo.empty{border-style:dashed;color:var(--dim)}
+.fo.empty .av{background:none;box-shadow:inset 0 0 0 2px var(--line)}
+button.fo{border-color:color-mix(in srgb,var(--red) 50%,var(--line));background:var(--redsoft)}
+button.fo:hover{border-color:var(--red)}
+.fo .x{position:absolute;top:4px;right:12px;color:var(--redtext);font-weight:700;font-size:16px;line-height:1}
+.fline{color:var(--mute);font-size:14px;margin:0 0 12px}
+.cjump{display:none}
+.ctools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-bottom:8px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:2px;max-height:520px;overflow-y:auto;padding:6px;background:var(--deep);border:1px solid var(--line);clip-path:var(--cut)}
+.pk{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 2px 7px;border:0;background:none;font-size:13px;line-height:1.15;text-align:center}
+.pk .av{width:48px;height:48px}
+.pk .pn{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk:hover{background:var(--panel)}
+.pk.on{background:var(--redsoft)}.pk.on .av{box-shadow:0 0 0 3px var(--red)}.pk.on .pn{color:var(--redtext);font-weight:600}
+.pk:disabled{opacity:.3;cursor:not-allowed}
+.cres{padding:16px 18px;border:1px solid var(--line);background:var(--deep);clip-path:var(--cut)}
+.rhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;margin-bottom:10px}
+.rhead h3{margin:0;font-size:24px}
+.rhead .meta{margin:0}
+.cnote{font-size:14px;margin:0 0 4px}
+.clist{display:grid}
+.crow{display:grid;grid-template-columns:22px 44px minmax(0,1fr) auto;grid-template-areas:"n a t s" ". . v v";gap:6px 12px;align-items:center;width:100%;padding:12px 4px;border:0;border-top:1px solid var(--line);background:none;text-align:left;text-decoration:none;font-size:15px;line-height:1.3}
+.clist>.crow:first-child{border-top:0}
+.crow:hover{background:var(--panel)}
+.crow:hover .ct b{color:var(--gold)}
+.crow .cn{grid-area:n;font:700 17px var(--cond);color:var(--dim);text-align:center}
+.crow>.av{grid-area:a;width:44px;height:44px}
+.ct{grid-area:t;display:flex;flex-direction:column}
+.ct b{font-weight:600;font-size:16px}
+.ct small{color:var(--mute);font-size:13px}
+.ct small.ed{color:var(--gold)}
+.csc{grid-area:s;font:italic 900 32px/1 var(--disp);color:var(--bluetext);white-space:nowrap}
+.csc.hot{color:var(--redtext)}
+.clist.good>.crow:first-child .csc{color:var(--gold)}
+.cvs{grid-area:v;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.cvs .lbl{font-size:13px;margin-right:2px}
+.vs{display:inline-flex;align-items:center;gap:5px;padding:2px 9px 2px 2px;border-radius:999px;background:var(--panel);font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.vs .av{width:24px;height:24px;box-shadow:none}
+.vs.pos{color:var(--bluetext)}.vs.neg{color:var(--redtext)}.vs.na{color:var(--dim)}
+.cmore{margin:10px 0 0 38px}
+.avoid{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
+.avoid h3{color:var(--redtext);margin-bottom:2px}
+.avoid>.meta{font-size:14px;margin:0 0 4px}
+.ctaline{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 16px}
+.ctaline .meta{margin:0;font-size:14px}
+.cta{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;background:var(--gold);color:var(--goldink);font:700 17px/1 var(--cond);text-transform:uppercase;text-decoration:none;clip-path:var(--cut);white-space:nowrap}
+.cta:hover{background:#ffd56e}
+@media(max-width:900px){.cwork{grid-template-columns:minmax(0,1fr)}.cpick{position:static}.pgrid{max-height:300px}.cjump{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-4px 0 12px}.cjump .link{margin-left:4px}}
+@media(max-width:600px){.foes{gap:5px}.fo{padding:10px 2px 6px}.fo .av{width:42px;height:42px}.fo .x{right:9px}.pgrid{grid-template-columns:repeat(auto-fill,minmax(66px,1fr));max-height:264px}.pk .av{width:42px;height:42px}.cres{padding:12px}.crow{grid-template-columns:18px 38px minmax(0,1fr) auto;gap:6px 10px;padding:10px 2px}.crow>.av{width:38px;height:38px}.csc{font-size:26px}.rhead h3{font-size:21px}.cmore{margin-left:28px}}
+
+/* tier gabungan */
+.tmode button{font-size:16px}
+.tt .ag{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;width:100%;max-width:70px;height:6px;margin-top:1px}
+.ag i{background:var(--tc);border-radius:1px}
+.ag i.no{background:none;box-shadow:inset 0 0 0 1px var(--line)}
+.ag i.odd{box-shadow:0 0 0 1.5px var(--red)}
+.tt .odd-n{color:var(--redtext)}
+.howweb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 18px;align-items:center}
+.howweb .key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);grid-column:1/-1}
+.howweb .key span{display:inline-flex;align-items:center;gap:6px}
+.howweb .key .ag{display:inline-grid;grid-auto-flow:column;grid-auto-columns:8px;gap:2px;height:6px;align-items:stretch;flex:none}
+.tsrc{margin-top:28px}
+.tsrc h3{font:italic 900 32px/1 var(--disp);text-transform:uppercase;margin:0 0 6px}
+.srcg{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px;margin:14px 0}
+.scard{display:flex;flex-direction:column;gap:8px;padding:14px 16px;background:var(--deep);border:1px solid var(--line)}
+.scard .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.scard a.nm{font:700 22px/1.1 var(--cond);text-decoration:none}
+.scard a.nm:hover{color:var(--gold)}
+.scard .ty{font-size:12px;font-weight:600;padding:1px 7px;border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.scard .ty.ed{color:var(--gold);border-color:color-mix(in srgb,var(--gold) 40%,var(--line))}
+.scard p{margin:0;font-size:14px;color:var(--soft)}
+.scard .dt{font-size:13px;color:var(--mute)}
+.dist{display:flex;height:22px;gap:2px}
+.dist span{display:grid;place-items:center;background:var(--tc);color:var(--tk);font:700 12px/1 var(--cond);overflow:hidden;white-space:nowrap}
+.odd-f{border-left:3px solid var(--red);padding:6px 0 6px 12px;margin:0 0 6px;color:var(--soft);max-width:72ch}
+.xcard{background:none;border-style:dashed}
+.xs{margin:0;padding:0;list-style:none;display:grid;gap:8px;font-size:14px;color:var(--mute)}
+.xs a{color:var(--soft)}
+details.wmx{margin-top:16px;border:1px solid var(--line);background:var(--deep)}
+details.wmx summary{cursor:pointer;padding:12px 16px;font:700 17px var(--cond);text-transform:uppercase;color:var(--soft)}
+details.wmx summary:hover{color:var(--gold)}
+details.wmx .tblwrap{border:0;border-top:1px solid var(--line);clip-path:none}
+.wtab td,.wtab th span{padding-inline:6px}
+.wtab td.c{text-align:center}
+.wtab th.c span{text-align:center}
+.wtab .tier{min-width:26px;font-size:13px}
+.wtab .tier.odd{outline:1.5px solid var(--red);outline-offset:1px}
+.wtab td.h a{gap:8px}
+.wtab .av{width:30px;height:30px}
+.wbox{display:grid;gap:8px;margin-top:14px;padding:12px 14px;background:var(--deep);border:1px solid var(--line)}
+.wbox .wl{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.wbox .wl .tier{font-size:18px;padding:2px 9px}
+.wbox .wl b{font:italic 900 26px/1 var(--disp);font-variant-numeric:tabular-nums}
+.wbox .wl a{font-size:14px;color:var(--mute);margin-left:auto}
+.wbox .wl a:hover{color:var(--gold)}
+.wchips{display:flex;flex-wrap:wrap;gap:5px}
+.wc{display:inline-flex;align-items:center;gap:6px;padding:2px 8px 2px 2px;font-size:13px;background:var(--panel);white-space:nowrap}
+.wc .tier{min-width:26px;font-size:12px}
+.wc.odd{box-shadow:inset 0 0 0 1px var(--red)}
+.wc.no{color:var(--dim)}
+@media(max-width:600px){.howweb{grid-template-columns:minmax(0,1fr)}.tsrc h3{font-size:28px}}
+
+/* tier Ko Lius */
+.how p a{color:var(--gold)}
+.trow.kl{grid-template-columns:170px minmax(0,1fr)}
+.trow.kl .tlab b{font-size:32px;line-height:.95;hyphens:manual}
+.tt .kll{display:flex;justify-content:center;gap:3px;height:16px}
+.tt .kll img{width:16px;height:16px}
+.klcmp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:14px 0}
+.klcmp>div{display:grid;gap:10px;align-content:start;padding:12px 14px;background:var(--deep);border-left:3px solid var(--blue)}
+.klcmp>div.dn{border-left-color:var(--red)}
+.klcmp p{margin:0;font-size:14px;color:var(--soft);max-width:68ch}
+.klcmp .avrow{gap:6px}
+.klcmp .avrow a{font-size:13px;gap:6px}
+.klcmp .avrow a .av{width:26px;height:26px}
+.klcmp .avrow .tier{min-width:24px;font-size:12px}
+.srcg.k6{grid-template-columns:repeat(3,minmax(0,1fr))}
+.scard .link{align-self:flex-start;font-size:14px;min-height:32px}
+@media(max-width:900px){.srcg.k6{grid-template-columns:repeat(2,minmax(0,1fr))}.klcmp{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.trow.kl{grid-template-columns:minmax(0,1fr)}.trow.kl .tlab b{font-size:28px;min-width:0}}
+@media(max-width:600px){.srcg.k6{grid-template-columns:minmax(0,1fr)}}
+
+.loading{padding:40px 0;color:var(--mute)}
+
+@media(max-width:1060px){.dtop{grid-template-columns:180px minmax(0,1fr)}.rbars{grid-column:1/-1}.builds{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.ring,.attr,.iwork{grid-template-columns:minmax(0,1fr)}.c3{grid-template-columns:minmax(0,1fr)}.idet{position:static}.igrid{max-height:360px;overflow-y:auto;padding-right:2px}}
+@media(max-width:700px){.hide-s{display:none}.builds{grid-template-columns:minmax(0,1fr)}.bitems.six{grid-template-columns:repeat(3,minmax(0,1fr))}.trow{grid-template-columns:minmax(0,1fr)}.tlab{flex-direction:row;align-items:center;gap:12px;padding:10px 14px}.tlab b{font-size:40px;min-width:46px}.tools{grid-template-columns:minmax(0,1fr)}.how{grid-template-columns:minmax(0,1fr)}.pc2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.dtop{grid-template-columns:112px minmax(0,1fr);gap:14px}.hname{font-size:clamp(40px,12vw,56px);margin-top:8px}.kpis{gap:10px 20px;margin:12px 0}.kpi b{font-size:28px}.kpi.big b{font-size:52px}.dinfo .tnote{grid-column:1/-1}.cards{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}.card .cn{font-size:17px}.ttiles{grid-template-columns:repeat(auto-fill,minmax(74px,1fr))}.tt .av{width:46px;height:46px}.sk{grid-template-columns:48px minmax(0,1fr);gap:12px;padding:14px}.sk img{width:48px;height:48px}.rb,.scale{grid-template-columns:minmax(0,100px) minmax(0,1fr) 52px 32px;gap:8px}.rb{font-size:13px}.dinfo{display:contents}.dinfo>:not(.dname){grid-column:1/-1}.dname{align-self:center}.dtop{row-gap:4px}.kpis{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:10px 12px;margin:14px 0 10px}.kpi.big{grid-column:1/-1}.xs-hide{display:none}.tabs{column-gap:12px}.tabs button{font-size:19px}.headrow{align-items:center}.stt .rk{display:none}.stt{font-size:14px}.stt td{padding:7px 5px}.stt th button{padding:10px 5px}.stt td.h{white-space:normal}.stt td.h a{gap:7px;line-height:1.25}.stt td.h .av{width:28px;height:28px}.stt .tier{min-width:24px;font-size:13px}.kpirow{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.kc{padding:10px;gap:2px 10px}.kc .av{width:40px;height:40px}.kc b{font-size:28px}}
+@media(prefers-reduced-motion:reduce){.card img,.ec{transition:none}}
+</style>
+
+<header class="band head">
+  <div class="wrap">
+    <div class="headrow">
+      <div class="brand">
+        <span class="mark"><img src="ens/logo.jpg" alt="" width="192" height="192"></span>
+        <div>
+          <h1>RASHR <em>MLBB</em></h1>
+          <p class="meta" id="meta">Memuat data…</p>
+        </div>
+      </div>
+      <div class="rankpick">
+        <span class="rkico" id="rkico" aria-hidden="true"></span>
+        <label class="lbl" for="rank">Rank</label>
+        <select id="rank"></select>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Bagian">
+      <button role="tab" id="tab-hero" data-go="hero" aria-selected="true">Hero</button>
+      <button role="tab" id="tab-counter" data-go="counter" aria-selected="false">Counter</button>
+      <button role="tab" id="tab-tier" data-go="tier" aria-selected="false">Tier<span class="xs-hide"> List</span></button>
+      <button role="tab" id="tab-stat" data-go="stat" aria-selected="false">Statistik</button>
+      <button role="tab" id="tab-item" data-go="item" aria-selected="false">Item</button>
+      <button role="tab" id="tab-emblem" data-go="emblem" aria-selected="false">Emblem<span class="xs-hide"> &amp; Spell</span></button>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <p class="band wrap loading" id="boot">Memuat data hero, item, dan statistik rank…</p>
+
+  <section class="view band" id="vHero" hidden>
+    <div class="wrap">
+      <div class="vhead">
+        <h2 class="dh">Database Hero</h2>
+        <p class="meta">Tier dan win rate mengikuti rank yang dipilih di atas. Pilih hero untuk skill, counter, build, dan atributnya.</p>
+      </div>
+      <div class="tools">
+        <input type="search" id="hq" placeholder="Cari hero atau julukan…" aria-label="Cari hero" autocomplete="off">
+        <label class="sortpick"><span class="lbl">Urutkan</span>
+          <select id="hsort"><option value="tier">Tier list</option><option value="w">Win rate</option><option value="b">Ban rate</option><option value="p">Pick rate</option><option value="name">Nama A–Z</option><option value="new">Rilis terbaru</option></select>
+        </label>
+      </div>
+      <div class="filters" id="hrole" role="group" aria-label="Filter role"></div>
+      <div class="filters" id="hlane" role="group" aria-label="Filter lane"></div>
+      <p class="count" id="hcount"></p>
+      <div class="cards" id="hgrid"></div>
+    </div>
+  </section>
+
+  <section class="view band" id="vDet" hidden>
+    <div class="wrap">
+      <a class="back" href="#hero">← Semua hero</a>
+      <div class="dtop" id="dtop"></div>
+      <div class="subtabs" role="tablist" aria-label="Detail hero" id="subtabs">
+        <button role="tab" data-sub="ring">Ringkasan</button>
+        <button role="tab" data-sub="skill">Skill</button>
+        <button role="tab" data-sub="counter">Counter &amp; Duo</button>
+        <button role="tab" data-sub="build">Build</button>
+        <button role="tab" data-sub="attr">Atribut</button>
+      </div>
+      <div id="dbody"></div>
+    </div>
+  </section>
+
+  <section class="view band" id="vCtr" hidden>
+    <div class="wrap">
+      <div class="vhead">
+        <h2 class="dh" id="ch">Cari Counter</h2>
+        <p class="meta">Pilih sampai lima hero musuh. Hero yang paling unggul melawan mereka semua naik ke atas. Angkanya ikut rank yang dipilih di atas.</p>
+      </div>
+      <div class="cwork">
+        <div class="cpick">
+          <div class="foes" id="foes"></div>
+          <p class="fline" id="fcount"></p>
+          <div class="cjump" id="cjump"></div>
+          <div class="ctools">
+            <input type="search" id="cq" placeholder="Cari hero musuh…" aria-label="Cari hero musuh" autocomplete="off">
+            <select id="crole" aria-label="Filter role"><option value="">Semua role</option><option>Tank</option><option>Fighter</option><option>Assassin</option><option>Mage</option><option>Marksman</option><option>Support</option></select>
+          </div>
+          <div class="pgrid" id="pgrid" role="group" aria-label="Pilih hero musuh, urut dari yang paling sering dipilih"></div>
+        </div>
+        <div class="cres" id="cres"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="view band" id="vTier" hidden>
+    <div class="wrap">
+      <div class="vhead">
+        <h2 class="dh" id="th">Tier List</h2>
+        <p class="meta" id="tsub"></p>
+      </div>
+      <div class="seg tmode" id="tmode" role="group" aria-label="Dasar tier">
+        <button data-tm="lius" aria-pressed="true" class="on">Versi Ko Lius</button>
+        <button data-tm="web" aria-pressed="false">Gabungan 7 situs</button>
+        <button data-tm="dex" aria-pressed="false">Angka rank MLBBDex</button>
+      </div>
+      <div class="how" id="thow"></div>
+      <div class="filters" id="trole" role="group" aria-label="Filter role"></div>
+      <div class="filters" id="tlane" role="group" aria-label="Filter lane"></div>
+      <div id="tiers"></div>
+      <div id="tsrc"></div>
+    </div>
+  </section>
+
+  <section class="view band" id="vStat" hidden>
+    <div class="wrap">
+      <div class="vhead">
+        <h2 class="dh" id="sh">Statistik Hero</h2>
+        <p class="meta">Win rate, pick, dan ban tiap hero dari permainan rank. Ketuk judul kolom untuk mengurutkan; ketuk hero untuk detailnya.</p>
+      </div>
+      <div class="kpirow" id="skpi"></div>
+      <div class="tools">
+        <input type="search" id="sq" placeholder="Cari hero…" aria-label="Cari hero di tabel" autocomplete="off">
+        <span class="count" id="scount"></span>
+      </div>
+      <div class="filters" id="srole" role="group" aria-label="Filter role"></div>
+      <div class="filters" id="slane" role="group" aria-label="Filter lane"></div>
+      <div class="tblwrap">
+        <table class="stt">
+          <thead><tr>
+            <th class="rk"><span>#</span></th>
+            <th data-k="name"><button>Hero</button></th>
+            <th class="hide-s" data-k="lane"><button>Lane</button></th>
+            <th data-k="w"><button>Win</button></th>
+            <th data-k="p"><button>Pick</button></th>
+            <th data-k="b"><button>Ban</button></th>
+            <th data-k="tier"><button>Tier</button></th>
+          </tr></thead>
+          <tbody id="sbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="view band" id="vItem" hidden>
+    <div class="wrap">
+      <div class="vhead">
+        <h2 class="dh">Item</h2>
+        <p class="meta" id="isub"></p>
+      </div>
+      <div class="iwork">
+        <div>
+          <input type="search" id="iq" placeholder="Cari item…" aria-label="Cari item" autocomplete="off" style="margin-bottom:10px">
+          <div class="filters" id="icat" role="group" aria-label="Kategori item"></div>
+          <div class="igrid" id="igrid"></div>
+        </div>
+        <aside class="idet panel" id="idet" aria-live="polite"></aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="view band" id="vEmb" hidden>
+    <div class="wrap">
+      <div class="vhead">
+        <h2 class="dh">Emblem, Talent &amp; Spell</h2>
+        <p class="meta">Pilih role kamu: yang cocok tetap terang, sisanya meredup. Angka pemakaian diambil dari build yang paling sering dimainkan di semua rank.</p>
+      </div>
+      <div class="filters" id="erole" role="group" aria-label="Role kamu"></div>
+      <section class="esec"><h3>Emblem</h3><p class="meta">Enam emblem role. Setiap emblem membuka set talent yang sama; bedanya di atribut dasar.</p><div class="egrid" id="gEmb"></div></section>
+      <section class="esec"><h3>Talent atribut</h3><p class="meta">Lapisan pertama: menambah statistik, belum menentukan gaya main.</p><div class="egrid" id="gTal1"></div></section>
+      <section class="esec"><h3>Talent penentu</h3><p class="meta">Lapisan terakhir: inilah yang mengubah jalannya pertarungan.</p><div class="egrid" id="gTal2"></div></section>
+      <section class="esec" id="spells"><h3>Battle Spell</h3><p class="meta">Satu slot. Spell yang tepat menutup kekurangan hero kamu.</p><div class="egrid" id="gSpell"></div></section>
+    </div>
+  </section>
+</main>
+
+<script>
+(()=>{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf1=new Intl.NumberFormat('id-ID',{minimumFractionDigits:1,maximumFractionDigits:1});
+const nf0=new Intl.NumberFormat('id-ID');
+const pct=v=>v==null||isNaN(v)?'–':nf1.format(v)+'%';
+const pts=v=>v==null?'–':(v>0?'+':v<0?'−':'±')+nf1.format(Math.abs(v));
+const num=v=>typeof v==='number'?(Number.isInteger(v)?nf0.format(v):nf1.format(v)):(v==null?'–':String(v));
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const narrow=matchMedia('(max-width:900px)');
+const store={get(k,d){try{const v=localStorage.getItem('ens-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('ens-'+k,JSON.stringify(v))}catch(e){}}};
+const go=(el,off=12)=>{if(!el)return;const t=el.getBoundingClientRect().top;if(t<0||t>innerHeight*.6)scrollTo({top:t+scrollY-off,behavior:RM?'auto':'smooth'})};
+
+const RANKS=[['all','Semua rank'],['epic','Epic'],['legend','Legend'],['mythic','Mythic'],['honor','Mythical Honor'],['glory','Mythical Glory']];
+const RN=Object.fromEntries(RANKS);
+const RICO={epic:'epic',legend:'legend',mythic:'mythic',honor:'mythic-honor',glory:'mythic-glory'};
+const ROLES=['Tank','Fighter','Assassin','Mage','Marksman','Support'];
+const ROLE={Tank:'#3d6fb6',Fighter:'#c2552b',Assassin:'#7a3db8',Mage:'#1f8fa8',Marksman:'#e0a81c',Support:'#2f9050'};
+const LANES=['Gold','Exp','Mid','Jungle','Roam'];
+const LANE={Gold:'Gold Lane',Exp:'EXP Lane',Mid:'Mid Lane',Jungle:'Jungle',Roam:'Roam'};
+const LICO=l=>`ens/ico/lane/${l.toLowerCase()}.webp`;
+const RES={Mana:'Mana',Energy:'Energi',Rage:'Rage',None:'Tanpa resource'};
+const DMG={Physical:'Fisik',Magic:'Magic',Mixed:'Campuran'};
+const ATK={Melee:'Jarak dekat',Ranged:'Jarak jauh',Hybrid:'Hibrida'};
+const TIERS=['S+','S','A','B','C'];
+const TDESC={'S+':'Penguasa patch. Ambil atau ban.','S':'Sangat kuat di hampir semua komposisi.','A':'Solid, meski tidak mendikte tempo.','B':'Layak, tergantung komposisi atau pemainnya.','C':'Masih bisa dimainkan, tapi ada pilihan lebih baik.'};
+const MOD={conceal:['active-conceal','Conceal'],'dire-hit':['passive-dire-hit','Dire Hit'],encourage:['passive-encourage','Encourage'],favor:['passive-favor','Favor'],ice:['ice-retribution','Ice Hunter'],flame:['flame-retribution','Flame Hunter'],behemoth:[null,'Behemoth Hunter']};
+const CATS=[['','Semua'],['Attack','Attack'],['Magic','Magic'],['Defense','Defense'],['Movement','Sepatu'],['mix','Hybrid']];
+
+/* emblem, talent and spell text: written in Indonesian from the MLBBDex emblem data */
+const EMB=[
+ ['tank','Tank Emblem','HP dan pertahanan','Tank pembuka war dan EXP laner bertipe tank.',['Tank']],
+ ['fighter','Fighter Emblem','Attack dan lifesteal','Fighter EXP Lane yang harus menang duel.',['Fighter']],
+ ['assassin','Assassin Emblem','Attack dan penetrasi fisik','Jungler fisik dan assassin.',['Assassin']],
+ ['mage','Mage Emblem','Magic Power dan penetrasi magic','Mage Mid Lane.',['Mage']],
+ ['marksman','Marksman Emblem','Attack Speed dan Attack','Marksman Gold Lane.',['Marksman']],
+ ['support','Support Emblem','Cooldown reduction dan Movement Speed','Support dan roamer yang bukan tank.',['Support']]];
+const EN=Object.fromEntries(EMB.map(e=>[e[0],e[1]]));EN.umum='Emblem umum';
+const TAL=[
+ ['agility','Agility',0,'Menambah Movement Speed.','Roamer dan hero yang sering rotasi.',['Support','Tank']],
+ ['swift','Swift',0,'Menambah Attack Speed.','Marksman dan fighter yang mengandalkan basic attack.',['Marksman','Fighter']],
+ ['vitality','Vitality',0,'Menambah Max HP.','Tank dan fighter.',['Tank','Fighter']],
+ ['fatal','Fatal',0,'Menambah peluang dan damage critical.','Marksman dan assassin crit.',['Marksman','Assassin']],
+ ['firmness','Firmness',0,'Menambah Physical dan Magic Defense.','Tank yang menghadapi damage campuran.',['Tank']],
+ ['thrill','Thrill',0,'Menambah Attack fisik dan Magic Power.','Damage dealer apa pun.',['Mage','Assassin','Marksman','Fighter']],
+ ['tenacity','Tenacity',0,'Menambah pertahanan saat HP rendah.','Tank melawan komposisi burst.',['Tank']],
+ ['seasoned-hunter','Seasoned Hunter',0,'Menambah damage ke monster hutan, Turtle, dan Lord.','Jungler, untuk mengamankan objektif.',['Assassin','Fighter']],
+ ['master-assassin','Master Assassin',0,'Menambah damage ke musuh yang sedang sendirian.','Assassin pemburu duel.',['Assassin']],
+ ['weakness-finder','Weakness Finder',0,'Basic attack bisa memperlambat target.','Fighter tanpa crowd control sendiri.',['Fighter','Marksman']],
+ ['impure-rage','Impure Rage',1,'Skill berikutnya memberi damage tambahan dan memulihkan Mana.','Mage yang sering memakai skill.',['Mage']],
+ ['quantum-charge','Quantum Charge',1,'Memberi damage menghasilkan Movement Speed dan pemulihan HP.','Hero yang harus terus bergerak saat war.',['Fighter','Mage']],
+ ['weapon-master','Weapons Master',1,'Memperbesar bonus Attack yang didapat dari item.','Fighter yang damage-nya datang dari skill.',['Fighter'],'weapons-master'],
+ ['lethal-ignition','Lethal Ignition',1,'Memberi damage tambahan ke target yang sudah terluka parah.','Damage dealer yang harus cepat menuntaskan kill.',['Assassin','Marksman','Mage']],
+ ['concussive-blast','Concussive Blast',1,'Ledakan damage area yang dihitung dari Max HP.','Tank pembuka war: Tigreal, Khufra, Atlas.',['Tank']],
+ ['wilderness-blessing','Wilderness Blessing',1,'Menambah Movement Speed di luar war dan saat di semak.','Roamer yang banyak bersembunyi di semak, seperti Franco.',['Support','Tank']],
+ ['focusing-mark','Focusing Mark',1,'Musuh yang kamu kenai menerima damage lebih besar dari sekutu.','Support dan tank yang bermain untuk carry-nya.',['Support','Tank']],
+ ['brave-smite','Brave Smite',1,'Mengenai musuh dengan skill memulihkan HP.','Fighter EXP Lane.',['Fighter']],
+ ['killing-spree','Killing Spree',1,'Kill memulihkan HP dan menambah kecepatan.','Assassin yang merantai kill.',['Assassin']],
+ ['festival-of-blood','Festival of Blood',1,'Damage skill memberi spell vamp.','Mage yang bertahan lama di war.',['Mage']],
+ ['bargain-hunter','Bargain Hunter',1,'Harga item lebih murah.','Roamer dengan gold paling sedikit di tim.',['Support','Tank']],
+ ['pull-yourself-together','Pull Yourself Together',1,'Mengurangi cooldown Battle Spell dan item aktif.','Hero yang Flicker-nya menentukan war.',['Tank','Support','Fighter']]];
+const TN=Object.fromEntries(TAL.map(t=>[t[0],t[1]]));Object.assign(TN,{'weapons-master':'Weapons Master',rupture:'Rupture','war-cry':'War Cry','temporal-reign':'Temporal Reign',inspire:'Inspire'});
+const SPL=[
+ ['flicker','Flicker',120,'Teleport jarak pendek ke arah yang dipilih.','Hampir semua hero: buka war, kabur, atau membatalkan animasi.',ROLES],
+ ['execute','Execute',60,'Damage ke satu musuh, makin besar makin banyak HP target yang hilang.','Jungler dan assassin yang perlu menuntaskan kill.',['Assassin','Fighter','Mage']],
+ ['retribution','Retribution',35,'Damage besar ke monster dan mempercepat farming hutan.','Wajib untuk jungler.',['Assassin','Fighter','Marksman']],
+ ['purify','Purify',90,'Menghapus semua crowd control dan memberi kebal kontrol sesaat.','Carry yang diincar CC: melawan Chou, Franco, Kaja.',['Marksman','Mage','Fighter']],
+ ['inspire','Inspire',75,'Attack Speed melonjak dan basic attack menembus sebagian pertahanan.','Marksman yang mengandalkan basic attack.',['Marksman']],
+ ['sprint','Sprint',100,'Movement Speed besar dan kebal slow sesaat.','Hero tanpa mobilitas yang perlu reposisi.',['Marksman','Mage']],
+ ['petrify','Petrify',60,'Membatu dan memperlambat musuh di sekitar.','Tank yang butuh kontrol tambahan.',['Tank','Support']],
+ ['arrival','Arrival',90,'Teleport ke turret atau minion sekutu.','Solo laner yang perlu cepat kembali ke lane.',['Fighter','Tank']],
+ ['vengeance','Vengeance',75,'Memantulkan sebagian damage yang diterima selama aktif.','Fighter EXP Lane.',['Fighter','Tank']],
+ ['aegis','Aegis',75,'Memberi shield ke diri sendiri dan sekutu terdekat.','Support dan tank pelindung.',['Support','Tank']],
+ ['flameshot','Flameshot',50,'Bola api yang mendorong musuh dekat; damage magic-nya naik sesuai jarak.','Mage dan marksman yang perlu menghabisi dari jauh atau kabur.',['Mage','Marksman']],
+ ['revitalize','Revitalize',60,'Membuat area yang menyembuhkan sekutu di dalamnya.','Support saat lawan memberi damage bertahap.',['Support']]];
+const SN=Object.fromEntries(SPL.map(s=>[s[0],s[1]]));
+
+let D=null;const HB={},IB={},DET={};
+const S={rank:store.get('rank','all'),view:'hero',hero:null,sub:'ring',blane:null,hq:'',hrole:'',hlane:'',hsort:store.get('hsort','tier'),trole:'',tlane:'',srole:'',slane:'',sq:'',sk:'w',sdir:-1,icat:'',iq:'',item:null,erole:store.get('erole',''),foes:[],cq:'',crole:'',clane:'',cmode:'rawan',cmore:false,tmode:'lius',tmx:false};
+if(!RN[S.rank])S.rank='all';
+
+/* ---------- tier gabungan dari 7 situs (ens/tier-web.json) ---------- */
+let TW=null,twP=null;
+function loadTW(){
+  return twP||(twP=fetch('ens/tier-web.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{
+    j.S.forEach(src=>{let below=src.N;src.pc={};src.o.forEach((t,i)=>{below-=src.c[i];src.pc[t]=(below+src.c[i]/2)/src.N})});
+    const M=new Map();
+    for(const [s,v] of Object.entries(j.H))if(HB[s])M.set(s,{h:HB[s],sc:v[0]/10,tier:v[1],pos:v[2],k:v[3],odd:v[4],t:v[5],p:v[5].map((t,i)=>t?j.S[i].pc[t]:null)});
+    j.M=M;j.list=[...M.values()].sort((a,b)=>a.pos-b.pos);
+    return TW=j;
+  }).catch(e=>{twP=null;throw e}));
+}
+const pTier=p=>{const v=p*100;return v>=85?'S+':v>=72?'S':v>=55?'A':v>=35?'B':'C'};
+const safeUrl=u=>/^https:\/\//.test(u)?u:'#';
+const agBar=e=>`<span class="ag" aria-hidden="true">${e.t.map((t,i)=>t?`<i data-t="${pTier(e.p[i])}"${e.odd===i?' class="odd"':''}></i>`:'<i class="no"></i>').join('')}</span>`;
+const srcTip=e=>TW.S.map((src,i)=>`${src.n} ${e.t[i]||'–'}`).join(' · ');
+
+/* ---------- tier list Ko Lius per lane (ens/tier-kolius.json) ---------- */
+let KL=null,klP=null;
+function loadKL(){
+  return klP||(klP=fetch('ens/tier-kolius.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>KL=j).catch(e=>{klP=null;throw e}));
+}
+// his four rows: label, page colour, short code used in the data, what it means
+const KT=[['SS','S+','SS','Pilihan teratas di lane ini.'],['META','S','META','Kuat dan sering dipakai di meta saat itu.'],['SITUATIONAL','A','SIT','Bagus kalau komposisi dan lawannya pas.'],['OFF-META','C','OFF','Sedang tertinggal; ambil kalau benar-benar menguasai.']];
+const KI={SS:0,META:1,SIT:2,OFF:3};
+const klBest=s=>Math.min(...Object.values(KL.M[s]).map(t=>KI[t]));
+const klTip=s=>Object.entries(KL.M[s]||{}).map(([l,t])=>`${LANE[l]||l} ${KT[KI[t]][0]}`).join(' · ');
+const TMH={lius:'tier',web:'tier-gabungan',dex:'tier-angka'};
+const dayID=(d,y)=>new Date(d+'T12:00:00Z').toLocaleDateString('id-ID',y?{day:'numeric',month:'short',year:'numeric'}:{day:'numeric',month:'short'});
+
+/* ---------- tier rule (MLBBDex): score = WR + ban/4 ---------- */
+const TC={};
+function ranked(r){
+  if(TC[r])return TC[r];
+  const rate=D.R[r]||{};
+  const list=D.H.filter(h=>rate[h.s]).map(h=>{
+    const [w,b,p]=rate[h.s],pp=Math.max(p,0),adjW=50+(w-50)*(pp/(pp+.3)),sc=w+b*.25,adj=adjW+b*.25;
+    const tier=sc>=56?'S+':sc>=53?'S':sc>=50.5?'A':sc>=48?'B':'C';
+    return {h,w,b,p,sc,adj,tier,low:p<.3||Math.abs(w-adjW)>=2};
+  }).sort((a,b)=>TIERS.indexOf(a.tier)-TIERS.indexOf(b.tier)||a.low-b.low||b.adj-a.adj||b.sc-a.sc);
+  list.forEach((e,i)=>e.pos=i+1);
+  return TC[r]={list,m:new Map(list.map(e=>[e.h.s,e]))};
+}
+
+/* ---------- small renderers ---------- */
+const col=h=>ROLE[h.ro[0]]||'#1f2847';
+const himg=h=>`hero/${h.im}.jpg`;
+const av=h=>`<span class="av" style="--rc:${col(h)}"><img src="${himg(h)}" alt="" loading="lazy" width="160" height="260"></span>`;
+const tierB=t=>`<span class="tier" data-t="${t}">${t}</span>`;
+const pr=o=>!o?null:(o[S.rank]?S.rank:(o.all?'all':Object.keys(o)[0]||null));
+const fb=r=>r&&r!==S.rank?`<p class="fb">Data ${esc(RN[S.rank])} belum ada untuk bagian ini; yang tampil: ${esc(RN[r])}.</p>`:'';
+function itemTile(ref){
+  const [s,m]=ref.split('+'),it=IB[s],nm=it?it.n:(D.IX[s]||s),mod=m&&MOD[m];
+  const inner=`<span class="ii"><img src="ens/ico/item/${esc(s)}.webp" alt="" loading="lazy" width="52" height="52">${mod&&mod[0]?`<img class="mod" src="ens/ico/item/${mod[0]}.webp" alt="" width="24" height="24">`:''}</span><span class="in">${esc(nm)}${mod?`<small>+ ${mod[1]}</small>`:''}</span>`;
+  return it?`<a class="it" href="#item-${esc(s)}" title="${esc(nm)}">${inner}</a>`:`<span class="it">${inner}</span>`;
+}
+const embChip=e=>e?`<span class="ch em">${e==='umum'?'<span class="noimg"></span>':`<img src="ens/ico/emblem/${e}.webp" alt="" width="24" height="24">`}${esc(EN[e]||e)}</span>`:'';
+const talChip=t=>t?`<span class="ch"><img src="ens/ico/talent/${esc(t)}.webp" alt="" width="24" height="24" loading="lazy">${esc(TN[t]||t)}</span>`:'';
+const spChip=s=>s?`<span class="ch sp"><img src="ens/ico/spell/${esc(s)}.webp" alt="" width="24" height="24">${esc(SN[s]||s)}</span>`:'';
+function setFilters(el,opts,val,key,icon){
+  el.innerHTML=opts.map(([v,l])=>`<button data-v="${esc(v)}" class="${v===val?'on':''}" aria-pressed="${v===val}">${icon&&v?`<img src="${icon(v)}" alt="" width="20" height="20">`:''}${esc(l)}</button>`).join('');
+  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;S[key]=b.dataset.v;if(key==='erole')store.set('erole',S[key]);render()};
+}
+const roleOpts=[['','Semua role'],...ROLES.map(r=>[r,r])];
+const laneOpts=[['','Semua lane'],...LANES.map(l=>[l,LANE[l]])];
+const fitHero=(h,role,lane)=>(!role||h.ro.includes(role))&&(!lane||h.la.includes(lane));
+
+/* ---------- views ---------- */
+function renderHero(){
+  setFilters($('#hrole'),roleOpts,S.hrole,'hrole');
+  setFilters($('#hlane'),laneOpts,S.hlane,'hlane',LICO);
+  $('#hsort').value=S.hsort;
+  const R=ranked(S.rank).m,q=norm(S.hq),g=h=>R.get(h.s);
+  const L=D.H.filter(h=>fitHero(h,S.hrole,S.hlane)&&(!q||norm(h.n+' '+h.t).includes(q)));
+  const by={name:(a,b)=>a.n.localeCompare(b.n),tier:(a,b)=>(g(a)?.pos??999)-(g(b)?.pos??999),w:(a,b)=>(g(b)?.w??0)-(g(a)?.w??0),b:(a,b)=>(g(b)?.b??0)-(g(a)?.b??0),p:(a,b)=>(g(b)?.p??0)-(g(a)?.p??0),new:(a,b)=>b.order-a.order};
+  L.sort(by[S.hsort]||by.tier);
+  $('#hcount').textContent=(L.length===D.H.length?`${L.length} hero`:`${L.length} dari ${D.H.length} hero`)+` · ${RN[S.rank]}`;
+  $('#hgrid').innerHTML=L.length?L.map(h=>{const e=g(h);return `<a class="card" href="#hero-${h.s}" style="--rc:${col(h)}"><img src="${himg(h)}" alt="" loading="lazy" width="160" height="260">${e?`<span class="tb">${tierB(e.tier)}</span>`:''}<span class="cn">${esc(h.n)}</span><span class="cw">${e?`WR ${pct(e.w)}${e.low?'*':''}`:'Belum diukur'} · ${esc(h.ro[0])}</span></a>`}).join('')
+    :`<div class="empty">Tidak ada hero yang cocok. <button class="link" id="hreset">Hapus filter</button></div>`;
+  const r=$('#hreset');if(r)r.onclick=()=>{S.hq='';S.hrole='';S.hlane='';$('#hq').value='';render()};
+}
+
+function renderDetTop(h){
+  const RK=ranked(S.rank),e=RK.m.get(h.s),note=D.N[h.s];
+  const rows=RANKS.map(([r,l])=>{const x=ranked(r).m.get(h.s);if(!x)return '';const w=Math.max(0,Math.min(100,(x.w-40)/20*100));
+    return `<button class="rb ${r===S.rank?'on':''}" data-r="${r}" aria-pressed="${r===S.rank}"><span class="rbn">${esc(l)}</span><span class="bar"><i style="width:${w}%"></i></span><b>${pct(x.w)}</b>${tierB(x.tier)}</button>`}).join('');
+  $('#dtop').innerHTML=`
+   <figure class="portrait" style="--rc:${col(h)}"><img src="${himg(h)}" alt="Potret ${esc(h.n)}" width="160" height="260"></figure>
+   <div class="dinfo">
+     <div class="dname"><p class="eyebrow">${h.ro.map(r=>`<span class="r" style="--rc:${ROLE[r]}">${esc(r)}</span>`).join('')}${h.la.map(l=>`<span><img src="${LICO(l)}" alt="" width="18" height="18">${esc(LANE[l]||l)}</span>`).join('')}</p>
+     <h2 class="hname">${esc(h.n)}</h2>
+     <p class="htitle">${esc(h.t)} · ${esc(h.reg)}</p></div>
+     ${e?`<div class="kpis">
+       <div class="kpi big"><span class="lbl">Win rate · ${esc(RN[S.rank])}</span><b>${pct(e.w)}${e.low?'<sup class="ast">*</sup>':''}</b></div>
+       <div class="kpi"><span class="lbl">Tier</span><b>${tierB(e.tier)}</b></div>
+       <div class="kpi"><span class="lbl">Pick</span><b>${pct(e.p)}</b></div>
+       <div class="kpi"><span class="lbl">Ban</span><b>${pct(e.b)}</b></div>
+       <div class="kpi"><span class="lbl">Urutan</span><b>#${e.pos}<small style="font-size:.55em;color:var(--mute)"> / ${RK.list.length}</small></b></div>
+     </div>${e.low?'<p class="low">* Terlalu jarang dimainkan di rank ini; angkanya belum stabil.</p>':''}`:`<p class="meta">Belum diukur di ${esc(RN[S.rank])}.</p>`}
+     ${note?`<p class="tnote">${esc(note)}</p>`:''}
+     <div class="wbox" id="kbox" hidden></div>
+     <div class="wbox" id="wbox" hidden></div>
+   </div>
+   <div class="rbars panel"><h3>Win rate per rank</h3>${rows}<div class="scale" aria-hidden="true"><span></span><span class="sc"><span>40%</span><span>50%</span><span>60%</span></span></div></div>`;
+  $('#dtop').onclick=ev=>{const b=ev.target.closest('.rb');if(b)setRank(b.dataset.r)};
+  fillKL(h);fillWeb(h);
+}
+function fillKL(h){
+  if(!KL){loadKL().then(()=>{if(S.view==='det'&&S.hero===h.s)fillKL(h)}).catch(()=>{});return}
+  const box=$('#kbox');if(!box)return;const m=KL.M[h.s];
+  box.innerHTML=`<div class="wl"><span class="lbl">Tier Ko Lius · per lane</span><a href="#tier">Lihat tier list →</a></div>
+   ${m?`<div class="wchips">${KL.L.filter(L=>m[L.k]).map(L=>{const k=KT[KI[m[L.k]]];return `<span class="wc"><span class="tier" data-t="${k[1]}">${k[0]}</span>${esc(L.n)}</span>`}).join('')}</div>`:`<p class="meta" style="margin:0">${esc(h.n)} tidak ada di tier list lane mana pun dari Ko Lius.</p>`}
+   <p class="meta" style="margin:0">Dari video ${dayID(KL.from)}–${dayID(KL.to,1)}, sebelum patch ${esc(KL.patch)}.</p>`;
+  box.hidden=false;
+}
+function fillWeb(h){
+  if(!TW){loadTW().then(()=>{if(S.view==='det'&&S.hero===h.s)fillWeb(h)}).catch(()=>{});return}
+  const e=TW.M.get(h.s),box=$('#wbox');if(!e||!box)return;
+  box.innerHTML=`<div class="wl"><span class="lbl">Tier gabungan ${TW.S.length} situs</span>${tierB(e.tier)}<b>${nf1.format(e.sc)}</b><span class="meta" style="margin:0">skor · #${e.pos} dari ${TW.list.length}</span><a href="#tier-gabungan">Lihat tier list →</a></div>
+   <div class="wchips">${TW.S.map((src,i)=>e.t[i]?`<span class="wc${e.odd===i?' odd':''}" title="${esc(src.n)}: ${esc(e.t[i])} (skala ${esc(src.o.join('/'))})"><span class="tier" data-t="${pTier(e.p[i])}">${esc(e.t[i])}</span>${esc(src.n)}</span>`:`<span class="wc no" title="${esc(src.n)} tidak menilai hero ini"><span class="tier">–</span>${esc(src.n)}</span>`).join('')}</div>
+   ${e.odd>=0?`<p class="meta" style="margin:0">Garis merah: ${esc(TW.S[e.odd].n)} beda sendiri dari situs lain untuk hero ini.</p>`:''}`;
+  box.hidden=false;
+}
+
+const SUB={
+ ring(h,d){
+  const an=d.an,lane0=h.la.find(l=>d.b[l])||Object.keys(d.b)[0],br=lane0&&pr(d.b[lane0]),b0=br&&d.b[lane0][br][0];
+  const cr=pr(d.c),c=cr&&d.c[cr],weak=c?c[2].toSorted((a,b)=>a[1]-b[1]).slice(0,3):[],strong=c?c[1].toSorted((a,b)=>b[1]-a[1]).slice(0,3):[];
+  const tr=pr(d.tm),tm=tr?d.tm[tr].slice(0,3):[];
+  const chips=(L,cls)=>L.map(([s,a])=>{const o=HB[s];return o?`<a class="${cls}" href="#hero-${s}">${av(o)}${esc(o.n)} <small>${pts(a)}</small></a>`:''}).join('');
+  const rel=d.rel,relchips=L=>(L||[]).map(s=>HB[s]?`<a href="#hero-${s}">${av(HB[s])}${esc(HB[s].n)}</a>`:'').join('');
+  const left=an?`<p class="lead">${esc(an.summary)}</p><div class="prose">${an.analysis.split(/\n\s*\n/).map(p=>`<p>${esc(p)}</p>`).join('')}</div>
+     <div class="pc2"><div class="pros panel"><h3>Kekuatan</h3><ul class="ticks">${an.strengths.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div class="cons panel"><h3>Kelemahan</h3><ul class="ticks">${an.weaknesses.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>
+     <p class="src">Analisis: MLBBDex, diterjemahkan otomatis.</p>`
+    :`<p class="lead">${esc(h.n)}, ${esc(h.t)}: ${esc(h.ro.join(' / '))} untuk ${esc(h.la.map(l=>LANE[l]).join(', '))}, damage ${esc((DMG[h.dmg]||h.dmg).toLowerCase())}, ${esc((ATK[h.atk]||h.atk).toLowerCase())}.</p>
+     <p class="meta">Belum ada analisis tertulis untuk hero ini di data sumber. Angka counter, duo, dan build di tab lain tetap diukur dari permainan rank.</p>
+     <div class="pc2"><div class="panel"><h3>Spesialisasi</h3><p class="meta">${esc(h.sp.join(' · '))}</p></div><div class="panel"><h3>Rilis</h3><p class="meta">${esc(h.rel||h.y)}</p></div></div>`;
+  const glance=`<aside class="panel glance"><h3>Sekilas · ${esc(RN[cr||S.rank])}</h3><dl>
+     ${b0?`<div><dt class="lbl">Build paling sering · ${esc(LANE[lane0]||lane0)}</dt><dd><div class="bitems">${b0[0].map(itemTile).join('')}</div><div class="bmeta">${embChip(b0[1])}${spChip(b0[3])}<span class="ch">Win ${pct(b0[4])}</span></div></dd></div>`:''}
+     ${weak.length?`<div><dt class="lbl">Paling menyulitkan ${esc(h.n)}</dt><dd class="avrow">${chips(weak,'neg')}</dd></div>`:''}
+     ${strong.length?`<div><dt class="lbl">Paling mudah dilawan</dt><dd class="avrow">${chips(strong,'pos')}</dd></div>`:''}
+     ${tm.length?`<div><dt class="lbl">Duo terbaik</dt><dd class="avrow">${chips(tm,'pos')}</dd></div>`:''}
+   </dl>
+   ${rel&&(rel.strongAgainst?.length||rel.weakAgainst?.length||rel.synergies?.length)?`<div class="rel">${rel.strongAgainst?.length?`<p>Nyaman dilawan (catatan editor)</p><div class="avrow">${relchips(rel.strongAgainst)}</div>`:''}${rel.weakAgainst?.length?`<p>Sulit dilawan (catatan editor)</p><div class="avrow">${relchips(rel.weakAgainst)}</div>`:''}${rel.synergies?.length?`<p>Sinergi (catatan editor)</p><div class="avrow">${relchips(rel.synergies)}</div>`:''}</div>`:''}
+   </aside>`;
+  return `<div class="ring"><div>${left}</div>${glance}</div>`;
+ },
+ skill(h,d){
+  const short=d.an&&d.an.skills&&d.an.skills.length===d.sk.length?d.an.skills:null,n=d.sk.length;
+  const lab=i=>i===0?'Pasif':(n===4&&i===3?'Ultimate':`Skill ${i}`);
+  return `<ol class="skills">${d.sk.map((k,i)=>`<li class="sk">${k.ic?`<img src="${k.ic}" alt="" width="64" height="64">`:'<span></span>'}<div><p class="lbl">${lab(i)}</p><h3>${esc(k.n)}</h3><p>${esc(k.d)}</p>${short?`<p class="short"><b>Singkatnya:</b> ${esc(short[i])}</p>`:''}</div></li>`).join('')}</ol>`;
+ },
+ counter(h,d){
+  const cr=pr(d.c),c=cr&&d.c[cr],tr=pr(d.tm),tm=tr&&d.tm[tr];
+  const all=[...(c?[...c[1],...c[2]]:[]),...(tm||[])].map(x=>Math.abs(x[1]));const max=Math.max(1,...all);
+  const rows=(L,cls)=>L.length?L.map(([s,a])=>{const o=HB[s];return o?`<a class="mrow ${cls}" href="#hero-${s}">${av(o)}<span class="nm">${esc(o.n)}</span><b>${pts(a)}</b><span class="mbar"><i style="width:${Math.abs(a)/max*100}%"></i></span></a>`:''}).join(''):'<p class="meta">Belum ada data.</p>';
+  const rel=d.rel,relchips=L=>(L||[]).map(s=>HB[s]?`<a href="#hero-${s}">${av(HB[s])}${esc(HB[s].n)}</a>`:'').join('');
+  const others=S.foes.filter(s=>s!==h.s),nx=[...others,h.s].slice(-5);
+  return `${fb(cr)}<p class="meta" style="margin:0 0 14px">Poin = selisih win rate ${esc(h.n)} saat bertemu hero itu (atau satu tim dengannya), diukur di ${esc(RN[cr||S.rank])}.${c&&c[0]!=null?` Win rate ${esc(h.n)} di sini: ${pct(c[0])}.`:''}</p>
+   <p class="ctaline"><a class="cta" href="${ctrHash(nx)}">Cari counter ${esc(h.n)} →</a><span class="meta">${others.length?`Masuk ke daftar musuh bersama ${esc(others.map(s=>HB[s].n).join(', '))}.`:'Di tab Counter kamu bisa menambah musuh lain dan melihat siapa yang unggul melawan semuanya.'}</span></p>
+   <div class="c3">
+    <section class="panel"><h3 class="b">Kuat melawan</h3>${rows(c?c[1].toSorted((a,b)=>b[1]-a[1]):[],'pos')}</section>
+    <section class="panel"><h3 class="r">Lemah melawan</h3>${rows(c?c[2].toSorted((a,b)=>a[1]-b[1]):[],'neg')}${c?`<p class="mnote">Hindari memilih ${esc(h.n)} kalau lawan sudah mengambil hero di daftar ini.</p>`:''}</section>
+    <section class="panel"><h3 class="g">Duo terbaik</h3>${fb(tr)}${rows(tm||[],'duo')}</section>
+   </div>
+   ${rel&&(rel.strongAgainst?.length||rel.weakAgainst?.length||rel.synergies?.length)?`<div class="notes">${rel.strongAgainst?.length?`<div class="panel"><h3 class="b" style="color:var(--bluetext)">Nyaman dilawan</h3><div class="avrow">${relchips(rel.strongAgainst)}</div><p class="mnote">Catatan editor MLBBDex.</p></div>`:''}${rel.weakAgainst?.length?`<div class="panel"><h3 style="color:var(--redtext)">Sulit dilawan</h3><div class="avrow">${relchips(rel.weakAgainst)}</div><p class="mnote">Catatan editor MLBBDex.</p></div>`:''}${rel.synergies?.length?`<div class="panel"><h3 style="color:var(--gold)">Sinergi</h3><div class="avrow">${relchips(rel.synergies)}</div><p class="mnote">Catatan editor MLBBDex.</p></div>`:''}</div>`:''}`;
+ },
+ build(h,d){
+  const lanes=[...h.la.filter(l=>d.b[l]),...Object.keys(d.b).filter(l=>!h.la.includes(l))];
+  if(!lanes.length)return '<p class="meta">Belum ada build terukur untuk hero ini.</p>';
+  if(!lanes.includes(S.blane))S.blane=lanes[0];
+  const L=S.blane,br=pr(d.b[L]),arr=d.b[L][br]||[];
+  const seg=`<div class="seg" role="group" aria-label="Lane">${lanes.map(l=>`<button data-lane="${l}" class="${l===L?'on':''}" aria-pressed="${l===L}"><img src="${LICO(l)}" alt="" width="22" height="22">${esc(LANE[l]||l)}</button>`).join('')}</div>`;
+  const cards=arr.map((b,i)=>`<article class="bcard panel"><header><span class="bn">Build ${i+1}</span><span class="bw">Win ${pct(b[4])}</span><span class="bp">dipakai di ${pct(b[5])} game</span></header><div class="bitems">${b[0].map(itemTile).join('')}</div><div class="bmeta">${embChip(b[1])}${b[2].map(talChip).join('')}${spChip(b[3])}</div></article>`).join('');
+  const gr=d.g&&d.g[L]&&pr(d.g[L]),g=gr&&d.g[L][gr];
+  const notes=d.an&&d.an.builds&&d.an.builds.length?`<div class="notes">${d.an.builds.map(x=>`<article class="panel"><h3>${esc(x.name)}</h3><p>${esc(x.context)}</p></article>`).join('')}</div>`:'';
+  return `${lanes.length>1?seg:`<p class="lbl" style="margin:0 0 12px">Lane: ${esc(LANE[L]||L)}</p>`}${fb(br)}
+   <h3>Build paling banyak dimainkan</h3><p class="meta" style="margin:-4px 0 14px">Tiga item inti dari build terpopuler di ${esc(RN[br])}, dengan win rate dan porsi game yang memakainya.</p>
+   <div class="builds">${cards}</div>
+   ${g?`<article class="panel guide"><h3>Build lengkap dari pemain</h3><p class="meta">Enam item usulan panduan pemain teratas${g[4]?` (penulis peringkat #${nf0.format(g[4])}`:''}${g[5]!=null?`, ${nf0.format(g[5])} vote)`:g[4]?')':''}. Ini opini pemain, bukan hasil ukur, jadi tanpa win rate.</p><div class="bitems six">${g[0].map(itemTile).join('')}</div><div class="bmeta">${embChip(g[1])}${g[2].map(talChip).join('')}${spChip(g[3])}</div></article>`:''}
+   ${notes}`;
+ },
+ attr(h){
+  const st=h.st,resL=h.res==='Energy'?'Energi':'Mana';
+  const rows=[['HP',st.hp1,st.hp15],[resL,st.mana1,st.mana15],['Physical Attack',st.physical_atk1,st.physical_atk15],['Physical Defense',st.physical_def1,st.physical_def15],['Magic Defense',st.magic_def1,st.magic_def15],['Regen HP',st.hp_regen1,null],['Movement Speed',st.movement_spd,null]].filter(r=>r[1]!=null||r[2]!=null);
+  const ra=[['Serangan',h.ra[0]],['Ketahanan',h.ra[1]],['Efek skill',h.ra[2]],['Kesulitan',h.ra[3]]];
+  return `<div class="attr">
+   <div class="panel"><h3>Statistik dasar</h3><table class="stt0"><thead><tr><th>Atribut</th><th>Level 1</th><th>Level 15</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${num(r[1])}</td><td>${r[2]==null?'–':num(r[2])}</td></tr>`).join('')}${st.basic_atk_range!=null?`<tr><td>Jarak basic attack</td><td class="txt" colspan="2">${esc(num(st.basic_atk_range))}</td></tr>`:''}</tbody></table></div>
+   <div class="panel"><h3>Penilaian resmi</h3>${ra.map(([l,v])=>`<div class="rate"><span>${l}</span><span class="pips" role="img" aria-label="${v} dari 10">${Array.from({length:10},(_,i)=>`<i class="${i<v?'on':''}"></i>`).join('')}</span><b>${v}</b></div>`).join('')}
+    <h3 style="margin-top:18px">Info</h3><dl class="info">
+     <dt>Role</dt><dd>${esc(h.ro.join(', '))}</dd><dt>Lane</dt><dd>${esc(h.la.map(l=>LANE[l]||l).join(', '))}</dd><dt>Spesialisasi</dt><dd>${esc(h.sp.join(', '))}</dd>
+     <dt>Damage</dt><dd>${esc(DMG[h.dmg]||h.dmg)}</dd><dt>Serangan</dt><dd>${esc(ATK[h.atk]||h.atk)}</dd><dt>Resource</dt><dd>${esc(RES[h.res]||h.res)}</dd>
+     <dt>Region</dt><dd>${esc(h.reg)}</dd><dt>Rilis</dt><dd>${esc(h.rel||h.y)}</dd></dl></div></div>`;
+ }
+};
+let tok=0;
+async function renderDet(){
+  const h=HB[S.hero];if(!h){location.replace('#hero');return}
+  renderDetTop(h);
+  for(const b of document.querySelectorAll('#subtabs button'))b.setAttribute('aria-selected',b.dataset.sub===S.sub);
+  const t=++tok,body=$('#dbody');
+  if(S.sub==='attr'){body.innerHTML=SUB.attr(h);return}
+  if(!DET[h.s])body.innerHTML='<p class="meta">Memuat detail…</p>';
+  try{
+    if(!DET[h.s]){const r=await fetch('ens/d/'+h.s+'.json');if(!r.ok)throw new Error(r.status);DET[h.s]=await r.json()}
+    if(t!==tok)return;
+    body.innerHTML=SUB[S.sub](h,DET[h.s]);
+  }catch(e){if(t===tok)body.innerHTML='<p class="err">Detail hero gagal dimuat. Coba muat ulang halaman.</p>'}
+}
+
+function renderTier(){
+  setFilters($('#trole'),roleOpts,S.trole,'trole');
+  setFilters($('#tlane'),laneOpts,S.tlane,'tlane',LICO);
+  for(const b of document.querySelectorAll('#tmode button')){const on=b.dataset.tm===S.tmode;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}
+  $('#tsub').hidden=S.tmode==='web';
+  if(S.tmode==='web')return renderTierWeb();
+  if(S.tmode==='lius')return renderTierKL();
+  $('#tsrc').replaceChildren();
+  $('#thow').className='how';
+  $('#thow').innerHTML='<p>Tier dihitung dari angka permainan, bukan opini. Pick rate tidak ikut dihitung; ia hanya menandai <span class="ast">*</span> hero yang terlalu jarang dimainkan sehingga angkanya belum stabil.</p><span class="f">Skor = WR + ¼ ban</span>';
+  const RK=ranked(S.rank),L=RK.list.filter(e=>fitHero(e.h,S.trole,S.tlane));
+  $('#th').textContent=`Tier List · Angka ${RN[S.rank]}`;
+  $('#tsub').textContent=`${L.length} hero${S.trole||S.tlane?' sesuai filter':''}. Urutan dalam tiap tier: yang angkanya stabil dulu, lalu skor tertinggi.`;
+  $('#tiers').innerHTML=TIERS.map(t=>{const T=L.filter(e=>e.tier===t);
+    return `<div class="trow" data-t="${t}"><div class="tlab"><b>${t}</b><span>${TDESC[t]}</span><span class="n">${T.length} hero</span></div><div class="ttiles">${T.length?T.map(e=>`<a class="tt" href="#hero-${e.h.s}" title="${esc(e.h.n)}: skor ${nf1.format(e.sc)}">${av(e.h)}<span class="tn">${esc(e.h.n)}${e.low?'<span class="ast">*</span>':''}</span><span class="tw">${pct(e.w)}</span></a>`).join(''):'<p class="meta" style="padding:8px">Tidak ada hero di tier ini.</p>'}</div></div>`}).join('');
+}
+
+function renderTierWeb(){
+  $('#th').textContent='Tier List · Gabungan 7 situs';
+  if(!TW){
+    $('#tsub').textContent='Memuat tier dari 7 situs…';$('#thow').replaceChildren();$('#tiers').replaceChildren();$('#tsrc').replaceChildren();
+    loadTW().then(()=>{if(S.view==='tier'&&S.tmode==='web')renderTier()}).catch(()=>{$('#tiers').innerHTML='<p class="err">Tier gabungan gagal dimuat. Muat ulang halaman, atau pakai mode Angka rank.</p>'});
+    return;
+  }
+  const L=TW.list.filter(e=>fitHero(e.h,S.trole,S.tlane)),day=d=>new Date(d+'T12:00:00Z').toLocaleDateString('id-ID',{day:'numeric',month:'short'});
+  const cut=Object.fromEntries(TW.cut);
+  $('#thow').className='how howweb';
+  $('#thow').innerHTML=`<p>Tiap situs memakai skala sendiri (S–D, SS–D, A–D). Posisi hero di tiap situs diubah jadi persentil (0 = paling bawah, 100 = paling atas), lalu dirata-rata. Skor ${cut['S+']}+ masuk S+, ${cut.S}+ S, ${cut.A}+ A, ${cut.B}+ B, sisanya C.</p><span class="f">Skor = rata-rata 7 situs</span>
+   <div class="key"><span><span class="ag">${TW.S.map(()=>'<i data-t="S"></i>').join('')}</span>Satu kotak per situs, urut seperti daftar sumber di bawah, diwarnai menurut tier</span><span><span class="ag"><i data-t="A" class="odd"></i></span>Situs yang beda sendiri</span><span><span class="ag"><i class="no"></i></span>Situs tidak menilai hero ini</span></div>`;
+  $('#tiers').innerHTML=TIERS.map(t=>{const T=L.filter(e=>e.tier===t);
+    return `<div class="trow" data-t="${t}"><div class="tlab"><b>${t}</b><span>${TDESC[t]}</span><span class="n">${T.length} hero</span></div><div class="ttiles">${T.length?T.map(e=>`<a class="tt" href="#hero-${e.h.s}" title="${esc(e.h.n)}: skor ${nf1.format(e.sc)}. ${esc(srcTip(e))}">${av(e.h)}<span class="tn">${esc(e.h.n)}</span>${agBar(e)}<span class="tw">skor ${nf0.format(e.sc)}</span></a>`).join(''):'<p class="meta" style="padding:8px">Tidak ada hero di tier ini.</p>'}</div></div>`}).join('');
+  const oddBy=TW.S.map((src,i)=>({src,n:TW.list.filter(e=>e.odd===i)})).filter(x=>x.n.length).sort((a,b)=>b.n.length-a.n.length);
+  const top=oddBy[0],up=top?top.n.filter(e=>e.p[TW.S.indexOf(top.src)]>.5):[],down=top?top.n.filter(e=>e.p[TW.S.indexOf(top.src)]<=.5):[];
+  const names=A=>A.slice(0,5).map(e=>esc(e.h.n)).join(', ');
+  const share=(src,i)=>src.o.map((t,j)=>{const c=src.c[j];if(!c)return '';const mid=src.pc[t];return `<span data-t="${pTier(mid)}" style="flex:${c}" title="${esc(t)}: ${c} hero">${c/src.N>=.07?esc(t):''}</span>`}).join('');
+  $('#tsrc').innerHTML=`<section class="tsrc" aria-labelledby="tsrch"><h3 id="tsrch">Sumber</h3>
+   <p class="meta">Lima situs mengolah angka permainan, dua ditulis redaksi. Semua dibaca 3 Desember 2026 dan menyebut patch ${TW.patch} atau Season 42. Batang warna menunjukkan berapa hero yang tiap situs taruh di tiap tier.</p>
+   ${top?`<p class="odd-f"><b>${esc(top.src.n)}</b> paling sering beda sendiri: ${top.n.length} hero. Mereka menaruh lebih tinggi ${names(up)}${up.length>5?' dan lainnya':''}; lebih rendah ${names(down)}${down.length>5?' dan lainnya':''}.</p>`:''}
+   <div class="srcg">${TW.S.map((src,i)=>`<div class="scard"><div class="top"><a class="nm" href="${esc(safeUrl(src.u))}" target="_blank" rel="noopener">${esc(src.n)}</a><span class="ty${src.t==='Redaksi'?' ed':''}">${esc(src.t)}</span></div>
+     <div class="dist" role="img" aria-label="${esc(src.o.map((t,j)=>t+' '+src.c[j]).join(', '))}">${share(src,i)}</div>
+     <span class="dt">${esc(src.o.map((t,j)=>t+' '+src.c[j]).join(' · '))} · ${src.N} hero · ${day(src.d)}</span>
+     <p>${esc(src.w)}</p></div>`).join('')}
+     <div class="scard xcard"><span class="lbl">Tidak dipakai</span><ul class="xs">${TW.X.map(x=>`<li><a href="${esc(safeUrl(x.u))}" target="_blank" rel="noopener">${esc(x.n)}</a>: ${esc(x.why)}</li>`).join('')}</ul></div></div>
+   <details class="wmx" id="wmx"${S.tmx?' open':''}><summary>Tabel lengkap: tier tiap hero di 7 situs</summary><div class="tblwrap"><table class="stt wtab"><thead><tr><th class="rk"><span>#</span></th><th><span>Hero</span></th><th class="c"><span>Tier</span></th><th><span>Skor</span></th>${TW.S.map(src=>`<th class="c"><span title="${esc(src.n)}">${esc(SHORT[src.k]||src.n)}</span></th>`).join('')}</tr></thead>
+   <tbody>${L.map(e=>`<tr><td class="rk">${e.pos}</td><td class="h"><a href="#hero-${e.h.s}">${av(e.h)}${esc(e.h.n)}</a></td><td class="c">${tierB(e.tier)}</td><td>${nf1.format(e.sc)}</td>${e.t.map((t,i)=>`<td class="c">${t?`<span class="tier${e.odd===i?' odd':''}" data-t="${pTier(e.p[i])}">${esc(t)}</span>`:'<span class="meta">–</span>'}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>
+  </section>`;
+  $('#wmx').ontoggle=e=>{S.tmx=e.target.open};
+}
+const SHORT={dex:'Dex',hub:'Hub',io:'io',tools:'Tools',sn:'Ninja',egg:'EGG',gf:'Gfin'};
+
+function renderTierKL(){
+  if(!KL){
+    $('#th').textContent='Tier List · Versi Ko Lius';$('#tsub').textContent='Memuat tier list Ko Lius…';$('#thow').replaceChildren();$('#tiers').replaceChildren();$('#tsrc').replaceChildren();
+    loadKL().then(()=>{if(S.view==='tier'&&S.tmode==='lius')renderTier()}).catch(()=>{$('#tiers').innerHTML='<p class="err">Tier list Ko Lius gagal dimuat. Muat ulang halaman, atau pakai mode Gabungan 7 situs.</p>'});
+    return;
+  }
+  const lane=KL.L.find(l=>l.k===S.tlane),ok=h=>h&&fitHero(h,S.trole,'');
+  let rows;
+  if(lane)rows=lane.r.map(list=>list.map(s=>HB[s]).filter(ok).map(h=>({h,l:[]})));
+  else{
+    rows=[[],[],[],[]];const seen=new Map();
+    KT.forEach((_,t)=>{for(const L of KL.L)for(const s of L.r[t]){const h=HB[s];if(!ok(h)||klBest(s)!==t)continue;let e=seen.get(s);if(!e){seen.set(s,e={h,l:[]});rows[t].push(e)}e.l.push(L.k)}});
+  }
+  const n=rows.reduce((a,r)=>a+r.length,0),flt=S.trole?' sesuai filter':'';
+  $('#th').textContent=lane?`Tier List Ko Lius · ${lane.n}`:'Tier List · Versi Ko Lius';
+  $('#tsub').textContent=lane?`${n} hero${flt} · video ${dayID(lane.d,1)}, sebelum patch ${KL.patch}. Pilihan rank di atas tidak berlaku di mode ini.`
+    :`${n} hero${flt} dari 5 tier list lane · video ${dayID(KL.from)}–${dayID(KL.to,1)}, sebelum patch ${KL.patch}. Pilih satu lane di filter untuk melihat tier list aslinya.`;
+  $('#thow').className='how';
+  $('#thow').innerHTML=lane?`<p>Isi dan urutan tiap baris sama dengan papan tier di video ${esc(lane.n)} Ko Lius. Ia juga menilai hero di luar lane resminya kalau menurutnya layak dipakai di lane ini.</p><span class="f">Sebelum patch ${esc(KL.patch)}</span>`
+    :`<p>Lius Andre (Ko Lius, <a href="${esc(safeUrl(KL.u))}" target="_blank" rel="noopener">${esc(KL.h)}</a> di TikTok) membuat satu tier list untuk tiap lane dengan empat tingkat. Di tampilan semua lane, tiap hero ditaruh di tier terbaiknya; ikon di bawah nama menunjukkan lane tempat ia mendapat tier itu.</p><span class="f">Sebelum patch ${esc(KL.patch)}</span>`;
+  const tile=e=>`<a class="tt" href="#hero-${e.h.s}" title="${esc(e.h.n)}: ${esc(klTip(e.h.s))}">${av(e.h)}<span class="tn">${esc(e.h.n)}</span>${e.l.length?`<span class="kll">${e.l.map(l=>`<img src="${LICO(l)}" alt="${esc(LANE[l])}" width="16" height="16">`).join('')}</span>`:''}</a>`;
+  $('#tiers').innerHTML=KT.map(([name,dt,,desc],i)=>{const T=rows[i],empty=lane&&i===0&&!lane.r[0].length&&lane.note?lane.note:'Tidak ada hero di tier ini.';
+    return `<div class="trow kl" data-t="${dt}"><div class="tlab"><b>${name==='SITUATIONAL'?'SITUA&shy;TIONAL':name}</b><span>${desc}</span><span class="n">${T.length} hero</span></div><div class="ttiles">${T.length?T.map(tile).join(''):`<p class="meta" style="padding:8px;margin:0">${esc(empty)}</p>`}</div></div>`}).join('');
+  const cnt=L=>L.r.map((x,i)=>KT[i][0]+' '+x.length);
+  const dist=L=>{const N=L.r.flat().length;return L.r.map((x,i)=>x.length?`<span data-t="${KT[i][1]}" style="flex:${x.length}" title="${KT[i][0]}: ${x.length} hero">${x.length/N>=.1?KT[i][2]:''}</span>`:'').join('')};
+  const miss=D.H.filter(h=>!KL.M[h.s]).map(h=>h.n),list=A=>A.length>1?A.slice(0,-1).join(', ')+' dan '+A[A.length-1]:A.join('');
+  $('#tsrc').innerHTML=`<section class="tsrc" aria-labelledby="tsrch"><h3 id="tsrch">Sumber</h3>
+   <p class="meta">Dibaca dari papan tier di lima video playlist <a href="${esc(safeUrl(KL.pl))}" target="_blank" rel="noopener">Tier List September</a> milik Ko Lius. Sejak patch ${esc(KL.patch)} (${dayID(KL.patchDate,1)}) ia belum membuat tier list baru; video lane sesudahnya berisi tips dan counter.</p>
+   <div id="klcmp"></div>
+   <div class="srcg k6">${KL.L.map(L=>`<div class="scard"><div class="top"><a class="nm" href="${esc(safeUrl(KL.u+'/video/'+L.v))}" target="_blank" rel="noopener">${esc(L.n)}</a><span class="ty ed">Video</span></div>
+     <div class="dist" role="img" aria-label="${esc(cnt(L).join(', '))}">${dist(L)}</div>
+     <span class="dt">${esc(cnt(L).join(' · '))} · ${L.r.flat().length} hero · ${dayID(L.d)}</span>
+     ${L.note?`<p>${esc(L.note)}</p>`:''}
+     <button class="link" data-kl="${esc(L.k)}">Tampilkan ${esc(L.n)} ↑</button></div>`).join('')}
+     <div class="scard xcard"><span class="lbl">Tidak dipakai</span><ul class="xs"><li>Video ke-6 di playlist yang sama (Solo Rank, 6 Okt): isinya tiga hero rekomendasi, bukan papan tier.</li>${miss.length?`<li>${esc(list(miss))} tidak ada di tier list lane mana pun.</li>`:''}</ul></div></div>
+  </section>`;
+  $('#tsrc').onclick=e=>{const b=e.target.closest('[data-kl]');if(b){S.tlane=b.dataset.kl;renderTier();go($('#tmode'))}};
+  renderKLcmp();
+  if(!TW)loadTW().then(()=>{if(S.view==='tier'&&S.tmode==='lius')renderKLcmp()}).catch(()=>{});
+}
+// where Ko Lius and today's 7-site consensus disagree by two steps or more
+function renderKLcmp(){
+  const box=$('#klcmp');if(!box||!TW||!KL)return;
+  const lane=KL.L.find(l=>l.k===S.tlane),up=[],dn=[];
+  for(const e of TW.list){
+    const m=KL.M[e.h.s];if(!m||!fitHero(e.h,S.trole,'')||(lane&&!m[lane.k]))continue;
+    const b=lane?KI[m[lane.k]]:klBest(e.h.s);
+    if((e.tier==='S+'||e.tier==='S')&&b>=2)up.push(e);else if((e.tier==='B'||e.tier==='C')&&b<=1)dn.push(e);
+  }
+  const chip=e=>`<a href="#hero-${e.h.s}" title="Ko Lius: ${esc(klTip(e.h.s))} · gabungan 7 situs: ${e.tier}">${av(e.h)}${esc(e.h.n)}<span class="tier" data-t="${e.tier}">${e.tier}</span></a>`;
+  const where=lane?` di ${esc(lane.n)}`:'';
+  box.innerHTML=up.length||dn.length?`<div class="klcmp">${up.length?`<div><p><b>Gabungan 7 situs lebih tinggi.</b> ${up.length} hero ini S+ atau S di patch ${esc(TW.patch)}, tapi Ko Lius menaruhnya di SITUATIONAL atau OFF-META${where}. Bisa karena patch, bisa karena beda penilaian.</p><div class="avrow">${up.map(chip).join('')}</div></div>`:''}${dn.length?`<div class="dn"><p><b>Ko Lius lebih tinggi.</b> ${dn.length} hero ini ia taruh di SS atau META${where}, tapi gabungan 7 situs sekarang menaruhnya di B atau C.</p><div class="avrow">${dn.map(chip).join('')}</div></div>`:''}</div>`:'';
+}
+
+function renderStat(){
+  setFilters($('#srole'),roleOpts,S.srole,'srole');
+  setFilters($('#slane'),laneOpts,S.slane,'slane',LICO);
+  const RK=ranked(S.rank),q=norm(S.sq);
+  $('#sh').textContent=`Statistik · ${RN[S.rank]}`;
+  const rel=RK.list.filter(e=>!e.low);
+  const top=(k,src=RK.list)=>src.reduce((a,b)=>b[k]>a[k]?b:a,src[0]);
+  const kw=top('w',rel.length?rel:RK.list),kb=top('b'),kp=top('p');
+  const kc=(e,lab,v)=>e?`<a class="kc" href="#hero-${e.h.s}">${av(e.h)}<span class="lbl">${lab}</span><b>${v}</b><span class="nm">${esc(e.h.n)}</span></a>`:'';
+  $('#skpi').innerHTML=kc(kw,'Win rate tertinggi',pct(kw.w))+kc(kb,'Paling sering di-ban',pct(kb.b))+kc(kp,'Paling sering dipilih',pct(kp.p))+`<div class="kc" style="grid-template-columns:minmax(0,1fr)"><span class="lbl">Hero diukur</span><b>${RK.list.length}</b><span class="nm">${RK.list.filter(e=>e.tier==='S+'||e.tier==='S').length} hero di tier S ke atas</span></div>`;
+  let L=RK.list.filter(e=>fitHero(e.h,S.srole,S.slane)&&(!q||norm(e.h.n).includes(q)));
+  const key={name:e=>e.h.n,lane:e=>e.h.la[0],w:e=>e.w,p:e=>e.p,b:e=>e.b,tier:e=>-e.pos}[S.sk];
+  L=L.toSorted((a,b)=>{const x=key(a),y=key(b);return (typeof x==='string'?x.localeCompare(y):x-y)*S.sdir});
+  $('#scount').textContent=`${L.length} hero`;
+  for(const th of document.querySelectorAll('.stt th[data-k]')){if(th.dataset.k===S.sk)th.setAttribute('aria-sort',S.sdir>0?'ascending':'descending');else th.removeAttribute('aria-sort')}
+  $('#sbody').innerHTML=L.length?L.map((e,i)=>{const d=e.w-50,wd=Math.min(50,Math.abs(d)*5);
+    return `<tr><td class="rk">${i+1}</td><td class="h"><a href="#hero-${e.h.s}">${av(e.h)}<span>${esc(e.h.n)}${e.low?'<span class="ast">*</span>':''}<small>${esc(e.h.ro.join(' / '))}</small></span></a></td><td class="hide-s sm">${esc(e.h.la.map(l=>LANE[l]).join(', '))}</td><td><span class="wcell"><span class="wb hide-s"><i style="${d>=0?`left:50%;width:${wd}%;background:var(--blue)`:`right:50%;width:${wd}%;background:var(--red)`}"></i></span>${pct(e.w)}</span></td><td>${pct(e.p)}</td><td>${pct(e.b)}</td><td>${tierB(e.tier)}</td></tr>`}).join('')
+    :'<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--mute)">Tidak ada hero yang cocok.</td></tr>';
+}
+
+function renderItem(){
+  setFilters($('#icat'),CATS,S.icat,'icat');
+  const q=norm(S.iq),cat=c=>S.icat==='mix'?!['Attack','Magic','Defense','Movement'].includes(c):c===S.icat;
+  const L=D.I.filter(i=>(!S.icat||cat(i.c))&&(!q||norm(i.n).includes(q)));
+  $('#isub').textContent=`${D.I.length} item toko. Pilih item untuk melihat stat, efek, resep, dan hero yang paling sering membelinya.`;
+  if(!S.item||!IB[S.item])S.item=(L[0]||D.I[0]).s;
+  $('#igrid').innerHTML=L.length?L.map(i=>`<button class="itl ${i.s===S.item?'on':''}" data-s="${i.s}" aria-pressed="${i.s===S.item}"><img src="ens/ico/item/${i.s}.webp" alt="" loading="lazy" width="46" height="46"><span>${esc(i.n)}</span><span class="ip">${i.p?nf0.format(i.p):'–'}</span></button>`).join('')
+    :'<div class="empty" style="grid-column:1/-1">Tidak ada item yang cocok.</div>';
+  const it=IB[S.item],u=D.U.i[it.s],into=D.I.filter(x=>x.r.includes(it.s));
+  const bonus=(it.b||'').split(/,\s*(?=[+\-−])/).filter(Boolean);
+  $('#idet').innerHTML=`<div class="ihead"><img src="ens/ico/item/${it.s}.webp" alt="" width="76" height="76"><div><p class="lbl">${esc(it.c)}</p><h3 class="iname">${esc(it.n)}</h3><p class="price">${it.p?nf0.format(it.p)+' gold':'Harga tidak tercatat'}</p></div></div>
+   ${it.sum?`<p class="lead">${esc(it.sum)}</p>`:''}
+   ${bonus.length?`<h4>Atribut</h4><ul class="bonus">${bonus.map(b=>`<li>${esc(b)}</li>`).join('')}</ul>`:''}
+   ${it.u?`<h4>Unik</h4><p>${esc(it.u)}</p>`:''}${it.pa?`<h4>Pasif</h4><p>${esc(it.pa)}</p>`:''}${it.ac?`<h4>Aktif</h4><p>${esc(it.ac)}</p>`:''}
+   ${it.r.length?`<h4>Resep</h4><div class="recipe">${it.r.map(s=>IB[s]?`<a href="#item-${s}"><img src="ens/ico/item/${s}.webp" alt="" width="32" height="32">${esc(IB[s].n)}</a>`:'').join('')}</div>`:''}
+   ${into.length?`<h4>Bahan untuk</h4><div class="recipe">${into.map(x=>`<a href="#item-${x.s}"><img src="ens/ico/item/${x.s}.webp" alt="" width="32" height="32">${esc(x.n)}</a>`).join('')}</div>`:''}
+   ${it.bf?`<h4>Cocok untuk</h4><p>${esc(it.bf)}</p>`:''}
+   <h4>Paling sering dibeli oleh</h4>${u?`<p class="meta" style="font-size:14px;margin:0 0 6px">Ada di build populer ${u.n} hero (semua rank). Persen = porsi game hero itu yang memakai item ini.</p><div>${u.top.slice(0,8).map(([s,part,win,lane])=>HB[s]?`<a class="urow" href="#hero-${s}">${av(HB[s])}<span class="nm">${esc(HB[s].n)}</span><b>${nf1.format(part)}%<small>WR ${pct(win)}</small></b><small>${esc(LANE[lane]||lane)}</small></a>`:'').join('')}</div>`:'<p>Belum muncul di build populer mana pun.</p>'}`;
+}
+
+function useBlock(u){
+  if(!u)return '<div class="use">Belum muncul di build populer.</div>';
+  return `<div class="use">${u.n} hero · ${u.top.slice(0,6).map(([s])=>HB[s]?`<a href="#hero-${s}" title="${esc(HB[s].n)}">${av(HB[s])}</a>`:'').join('')}</div>`;
+}
+function renderEmb(){
+  setFilters($('#erole'),[['','Semua role'],...ROLES.map(r=>[r,r])],S.erole,'erole');
+  const dim=roles=>S.erole&&!roles.includes(S.erole)?' dim':'';
+  $('#gEmb').innerHTML=EMB.map(([k,n,b,f,r])=>`<article class="ec${dim(r)}"><img src="ens/ico/emblem/${k}.webp" alt="" width="56" height="56" loading="lazy"><h3>${esc(n)}</h3><p>${esc(b)}</p><p class="fit">Cocok: ${esc(f)}</p>${useBlock(D.U.e[k])}</article>`).join('');
+  const tcard=([k,n,dec,ds,f,r,alias])=>`<article class="ec${dim(r)}"><img src="ens/ico/talent/${k}.webp" alt="" width="56" height="56" loading="lazy"><h3>${esc(n)}</h3><p>${esc(ds)}</p><p class="fit">Cocok: ${esc(f)}</p>${useBlock(D.U.t[k]||D.U.t[alias])}</article>`;
+  $('#gTal1').innerHTML=TAL.filter(t=>!t[2]).map(tcard).join('');
+  const extra=['rupture','war-cry','temporal-reign','inspire'].filter(k=>D.U.t[k]).map(k=>`<article class="ec${S.erole?' dim':''}"><img src="ens/ico/talent/${k}.webp" alt="" width="56" height="56" loading="lazy"><h3>${esc(TN[k])}</h3><p class="fit">Muncul di build terukur; deskripsinya belum ada di data sumber.</p>${useBlock(D.U.t[k])}</article>`).join('');
+  $('#gTal2').innerHTML=TAL.filter(t=>t[2]).map(tcard).join('')+extra;
+  $('#gSpell').innerHTML=SPL.map(([k,n,cd,ds,f,r])=>`<article class="ec${dim(r)}"><img src="ens/ico/spell/${k}.webp" alt="" width="56" height="56" loading="lazy"><h3>${esc(n)}</h3><span class="cd">Cooldown ${cd} detik</span><p>${esc(ds)}</p><p class="fit">Cocok: ${esc(f)}</p>${useBlock(D.U.s[k])}</article>`).join('');
+}
+
+/* ---------- counter finder: union of both directions of the measured match-ups ---------- */
+let CT=null,ctok=0;
+async function loadCtr(){
+  if(CT)return CT;
+  const r=await fetch('ens/ctr.json');if(!r.ok)throw new Error(r.status);
+  const j=await r.json(),A={};
+  for(const [rk,m] of Object.entries(j.C)){const M=new Map();for(const [e,L] of Object.entries(m))if(HB[e])M.set(e,new Map(L.filter(x=>HB[x[0]])));A[rk]=M}
+  return CT={A,W:j.W||{}};
+}
+const ctrHash=L=>'#counter'+(L.length?'-'+L.join('--'):'');
+function setFoes(L){
+  S.foes=L;S.cmore=false;
+  try{history.replaceState(null,'',ctrHash(L))}catch(e){}
+  renderCtr();
+}
+function toggleFoe(s){
+  if(S.foes.includes(s))setFoes(S.foes.filter(x=>x!==s));
+  else if(S.foes.length<5)setFoes([...S.foes,s]);
+}
+const crk=e=>CT.A[S.rank]&&CT.A[S.rank].has(e)?S.rank:'all';
+function cadv(x,e){const M=CT.A[crk(e)]||new Map(),m=M.get(e);if(m&&m.has(x))return m.get(x);const n=M.get(x);return n&&n.has(e)?-n.get(e):null}
+function ctrCompute(){
+  const F=S.foes,lane=r=>!S.clane||r.h.la.includes(S.clane);
+  const rows=D.H.filter(h=>!F.includes(h.s)).map(h=>{const per=F.map(e=>cadv(h.s,e));if(per.every(v=>v==null))return null;
+    return {h,per,sc:Math.round(per.reduce((a,v)=>a+(v||0),0)*10)/10,cov:per.filter(v=>v>0).length,ed:F.some(e=>(CT.W[e]||[]).includes(h.s))}}).filter(Boolean);
+  return {good:rows.filter(r=>r.sc>0&&lane(r)).sort((a,b)=>b.sc-a.sc||b.cov-a.cov),bad:rows.filter(r=>r.sc<0&&lane(r)).sort((a,b)=>a.sc-b.sc).slice(0,6)};
+}
+function renderFoes(){
+  const F=S.foes;
+  $('#foes').innerHTML=Array.from({length:5},(_,i)=>{const h=HB[F[i]];return h?`<button class="fo" data-rm="${h.s}" aria-label="Hapus ${esc(h.n)} dari daftar musuh">${av(h)}<span class="fn">${esc(h.n)}</span><span class="x" aria-hidden="true">×</span></button>`:`<span class="fo empty"><span class="av"></span><span class="fn">Musuh ${i+1}</span></span>`}).join('');
+  $('#fcount').innerHTML=F.length?`${F.length} dari 5 musuh. Ketuk musuh untuk menghapusnya, atau <button class="link" id="fclear">kosongkan semua</button>.`:'Ketuk hero di bawah untuk memasukkannya sebagai musuh.';
+}
+function renderPick(){
+  const RK=ranked(S.rank).m,q=norm(S.cq),full=S.foes.length>=5;
+  const L=D.H.filter(h=>(!S.crole||h.ro.includes(S.crole))&&(!q||norm(h.n).includes(q))).sort((a,b)=>(RK.get(b.s)?.p??-1)-(RK.get(a.s)?.p??-1)||a.n.localeCompare(b.n));
+  const pg=$('#pgrid'),st=pg.scrollTop;
+  pg.innerHTML=L.length?L.map(h=>{const on=S.foes.includes(h.s);return `<button class="pk${on?' on':''}" data-s="${h.s}" aria-pressed="${on}"${full&&!on?' disabled':''}>${av(h)}<span class="pn">${esc(h.n)}</span></button>`}).join('')
+    :'<p class="meta" style="grid-column:1/-1;padding:12px;margin:0">Tidak ada hero yang cocok.</p>';
+  pg.scrollTop=st;
+}
+function ctrResultsHTML(R){
+  const F=S.foes,RK=ranked(S.rank).m,fbk=F.filter(e=>crk(e)!==S.rank);
+  const chips=r=>F.length<2?'':`<span class="cvs">${F.map((e,i)=>{const v=r.per[i],o=HB[e];return `<span class="vs ${v==null?'na':v>0?'pos':'neg'}" title="Melawan ${esc(o.n)}">${av(o)}${v==null?'–':pts(v)}</span>`}).join('')}</span>`;
+  const row=(r,i)=>{const e=RK.get(r.h.s);return `<a class="crow" href="#hero-${r.h.s}"><span class="cn">${i+1}</span>${av(r.h)}<span class="ct"><b>${esc(r.h.n)}</b><small>${esc(r.h.ro.join(' / '))} · ${esc(r.h.la.map(l=>LANE[l]||l).join(', '))}${e?` · WR ${pct(e.w)}`:''}</small>${r.ed?'<small class="ed">Juga dicatat editor sebagai counter</small>':''}</span><b class="csc">${pts(r.sc)}</b>${chips(r)}</a>`};
+  const N=S.cmore?R.good.length:Math.min(10,R.good.length),max=Math.max(1,...R.bad.map(r=>-r.sc));
+  return `<div class="rhead"><h3>Counter terbaik</h3><span class="meta">melawan ${esc(F.map(e=>HB[e].n).join(', '))}</span></div>
+   <div class="filters" id="clane" role="group" aria-label="Posisi kamu"></div>
+   ${fbk.length?`<p class="fb">Angka ${esc(RN[S.rank])} untuk ${esc(fbk.map(e=>HB[e].n).join(', '))} belum ada; yang dipakai angka Semua rank.</p>`:''}
+   <p class="meta cnote">Skor = jumlah selisih win rate hero itu melawan tiap musuh, dalam poin persen.${F.length>1?' Biru berarti unggul melawan musuh itu, merah berarti kalah, dan – berarti hasilnya tidak menonjol (data hanya mencatat matchup yang paling timpang).':''}</p>
+   ${R.good.length?`<div class="clist good">${R.good.slice(0,N).map(row).join('')}</div>${R.good.length>10?`<button class="link cmore" data-more>${S.cmore?'Tampilkan 10 teratas saja':`Tampilkan semua (${R.good.length})`}</button>`:''}`
+     :`<div class="empty">Belum ada hero${S.clane?` di ${esc(LANE[S.clane])}`:''} yang tercatat unggul melawan pilihan ini.${S.clane?' <button class="link" data-lane0>Lihat semua posisi</button>':''}</div>`}
+   ${R.bad.length?`<section class="avoid"><h3>Jangan dipilih</h3><p class="meta">Hero${S.clane?` ${esc(LANE[S.clane])}`:''} yang justru kalah melawan musuh pilihanmu.</p>${R.bad.map(r=>`<a class="mrow neg" href="#hero-${r.h.s}">${av(r.h)}<span class="nm">${esc(r.h.n)}</span><b>${pts(r.sc)}</b><span class="mbar"><i style="width:${-r.sc/max*100}%"></i></span></a>`).join('')}</section>`:''}`;
+}
+function ctrVulnHTML(){
+  const r=CT.A[S.rank]&&CT.A[S.rank].size?S.rank:'all',M=CT.A[r],RK=ranked(r).m,aman=S.cmode==='aman';
+  const L=[...M].filter(([e])=>RK.get(e)&&!RK.get(e).low).map(([e,m])=>{const top=[...m].slice(0,3);return {h:HB[e],top,v:Math.round(top.reduce((a,x)=>a+x[1],0)*10)/10}}).sort((a,b)=>aman?a.v-b.v:b.v-a.v).slice(0,12);
+  return `<div class="rhead"><h3>${aman?'Paling susah di-counter':'Paling gampang di-counter'}</h3><span class="meta">${esc(RN[r])}</span></div>
+   <div class="seg" role="group" aria-label="Urutan">${[['rawan','Paling rawan'],['aman','Paling aman']].map(([k,l])=>`<button data-cmode="${k}" class="${S.cmode===k?'on':''}" aria-pressed="${S.cmode===k}">${l}</button>`).join('')}</div>
+   ${fb(r)}<p class="meta cnote">${aman?'Counter terkuat hero ini pun hanya unggul tipis.':'Hero yang punya counter paling telak.'} Skor = jumlah keunggulan tiga counter terkuatnya, dalam poin win rate. Ketuk hero untuk menjadikannya musuh.</p>
+   <div class="clist">${L.map((x,i)=>`<button class="crow" data-add="${x.h.s}"><span class="cn">${i+1}</span>${av(x.h)}<span class="ct"><b>${esc(x.h.n)}</b><small>${esc(x.h.ro.join(' / '))} · WR ${pct(RK.get(x.h.s).w)}</small></span><b class="csc${aman?'':' hot'}">${nf1.format(x.v)}</b><span class="cvs"><span class="lbl">Counter-nya</span>${x.top.map(([s,a])=>`<span class="vs pos">${av(HB[s])}${esc(HB[s].n)} ${pts(a)}</span>`).join('')}</span></button>`).join('')}</div>`;
+}
+async function renderCtr(){
+  $('#ch').textContent=`Cari Counter · ${RN[S.rank]}`;
+  $('#crole').value=S.crole;
+  renderFoes();renderPick();
+  const t=++ctok,box=$('#cres'),jump=$('#cjump');
+  if(!CT){box.innerHTML='<p class="meta" style="margin:0">Memuat data counter…</p>';jump.replaceChildren();
+    try{await loadCtr()}catch(e){if(t===ctok)box.innerHTML='<p class="err" style="margin:0">Data counter gagal dimuat. Coba muat ulang halaman.</p>';return}
+    if(t!==ctok)return}
+  if(S.foes.length){
+    const R=ctrCompute();box.innerHTML=ctrResultsHTML(R);
+    setFilters($('#clane'),[['','Semua posisi'],...LANES.map(l=>[l,l==='Exp'?'EXP':l])],S.clane,'clane',LICO);
+    jump.innerHTML=R.good.length?`<span class="lbl">Teratas</span>${R.good.slice(0,3).map(r=>`<span class="vs pos">${av(r.h)}${esc(r.h.n)} ${pts(r.sc)}</span>`).join('')}<button class="link" data-jump>Lihat hasil ↓</button>`:'';
+  }else{box.innerHTML=ctrVulnHTML();jump.replaceChildren()}
+}
+
+/* ---------- routing ---------- */
+const VIEWS={hero:'#vHero',det:'#vDet',ctr:'#vCtr',tier:'#vTier',stat:'#vStat',item:'#vItem',emb:'#vEmb'};
+const TABOF={hero:'hero',det:'hero',ctr:'counter',tier:'tier',stat:'stat',item:'item',emb:'emblem'};
+function parse(){
+  const h=decodeURIComponent(location.hash.slice(1));
+  if(h==='counter')return ['ctr',[]];
+  if(h==='tier-angka')return ['tier','dex'];
+  if(h==='tier-gabungan')return ['tier','web'];
+  if(h.startsWith('counter-'))return ['ctr',[...new Set(h.slice(8).split('--'))].filter(s=>HB[s]).slice(0,5)];
+  if(h.startsWith('hero-')&&HB[h.slice(5)])return ['det',h.slice(5)];
+  if(h.startsWith('item-')&&IB[h.slice(5)])return ['item',h.slice(5)];
+  return [{tier:'tier',stat:'stat',item:'item',emblem:'emb',spell:'emb'}[h]||'hero',null];
+}
+function render(){
+  for(const [k,sel] of Object.entries(VIEWS))$(sel).hidden=k!==S.view;
+  for(const b of document.querySelectorAll('.tabs button'))b.setAttribute('aria-selected',b.dataset.go===TABOF[S.view]);
+  ({hero:renderHero,det:renderDet,ctr:renderCtr,tier:renderTier,stat:renderStat,item:renderItem,emb:renderEmb})[S.view]();
+}
+function route(){
+  const prev=S.view,prevHero=S.hero,[v,arg]=parse();
+  S.view=v;
+  if(v==='ctr'){S.foes=arg;S.cmore=false}
+  if(v==='tier')S.tmode=arg==='dex'||arg==='web'?arg:'lius';
+  if(v==='det'){if(arg!==prevHero){S.sub='ring';S.blane=null}S.hero=arg}
+  if(v==='item'&&arg)S.item=arg;
+  render();
+  if(v==='det'&&(prev!=='det'||arg!==prevHero))go($('#vDet'),0);
+  else if(v==='item'&&arg&&narrow.matches)go($('#idet'));
+  else if(v!==prev)go($('.tabs'));
+  if(location.hash==='#spell')setTimeout(()=>go($('#spells')),30);
+  document.title=v==='det'?`${HB[S.hero].n} · RASHR MLBB`:v==='ctr'?'Cari Counter · RASHR MLBB':'RASHR MLBB';
+}
+function setRank(r){
+  if(!RN[r])return;S.rank=r;store.set('rank',r);$('#rank').value=r;rankIcon();render();
+}
+function rankIcon(){
+  $('#rkico').innerHTML=RICO[S.rank]?`<img src="ens/ico/rank/${RICO[S.rank]}.webp" alt="" width="42" height="42">`:'<svg viewBox="0 0 30 30"><path d="M15 2 27 8v9c0 6-5 10-12 11C8 27 3 23 3 17V8Z" fill="none" stroke="#97a3c0" stroke-width="2"/><path d="M10 15h10M15 10v10" stroke="#97a3c0" stroke-width="2"/></svg>';
+}
+
+/* ---------- boot ---------- */
+async function boot(){
+  try{const r=await fetch('ens/core.json');if(!r.ok)throw new Error(r.status);D=await r.json()}
+  catch(e){$('#boot').innerHTML='<span class="err">Data gagal dimuat. Muat ulang halaman untuk mencoba lagi.</span>';$('#meta').textContent='Data tidak tersedia';return}
+  $('#boot').remove();
+  D.H.forEach((h,i)=>{HB[h.s]=h;h.order=Date.parse(h.rel)||(+h.y||0)*1e10+i});
+  D.I.forEach(i=>IB[i.s]=i);
+  const when=new Date(D.v);
+  $('#meta').textContent=`${D.H.length} hero · ${D.I.length} item · angka rank diukur ${when.toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'})}`;
+  $('#rank').innerHTML=RANKS.map(([v,l])=>`<option value="${v}">${l}</option>`).join('');
+  $('#rank').value=S.rank;rankIcon();
+  $('#rank').onchange=e=>setRank(e.target.value);
+  for(const b of document.querySelectorAll('.tabs button'))b.onclick=()=>{location.hash=b.dataset.go==='counter'?ctrHash(S.foes):b.dataset.go==='tier'?TMH[S.tmode]:b.dataset.go};
+  $('#tmode').onclick=e=>{const b=e.target.closest('[data-tm]');if(b)location.hash=TMH[b.dataset.tm]};
+  $('#foes').onclick=e=>{const b=e.target.closest('[data-rm]');if(b)toggleFoe(b.dataset.rm)};
+  $('#fcount').onclick=e=>{if(e.target.closest('#fclear'))setFoes([])};
+  $('#pgrid').onclick=e=>{const b=e.target.closest('.pk');if(!b||b.disabled)return;const s=b.dataset.s;toggleFoe(s);const n=$(`#pgrid [data-s="${s}"]`);if(n)n.focus({preventScroll:true})};
+  $('#cq').oninput=e=>{S.cq=e.target.value;renderPick()};
+  $('#crole').onchange=e=>{S.crole=e.target.value;renderPick()};
+  $('#cjump').onclick=e=>{if(e.target.closest('[data-jump]'))go($('#cres'))};
+  $('#cres').onclick=e=>{
+    const a=e.target.closest('[data-add]');if(a){toggleFoe(a.dataset.add);return}
+    const m=e.target.closest('[data-cmode]');if(m){S.cmode=m.dataset.cmode;renderCtr();return}
+    if(e.target.closest('[data-more]')){S.cmore=!S.cmore;renderCtr();return}
+    if(e.target.closest('[data-lane0]')){S.clane='';renderCtr()}};
+  $('#subtabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.sub=b.dataset.sub;renderDet()};
+  $('#subtabs').onkeydown=e=>{if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;const bs=[...document.querySelectorAll('#subtabs button')],i=bs.findIndex(b=>b.dataset.sub===S.sub),n=bs[(i+(e.key==='ArrowRight'?1:bs.length-1))%bs.length];S.sub=n.dataset.sub;renderDet();n.focus()};
+  $('#dbody').onclick=e=>{const b=e.target.closest('[data-lane]');if(b){S.blane=b.dataset.lane;renderDet()}};
+  $('#hq').oninput=e=>{S.hq=e.target.value;renderHero()};
+  $('#hsort').onchange=e=>{S.hsort=e.target.value;store.set('hsort',S.hsort);renderHero()};
+  $('#sq').oninput=e=>{S.sq=e.target.value;renderStat()};
+  $('.stt thead').onclick=e=>{const th=e.target.closest('th[data-k]');if(!th)return;const k=th.dataset.k;if(S.sk===k)S.sdir*=-1;else{S.sk=k;S.sdir=k==='name'||k==='lane'?1:-1}renderStat()};
+  $('#iq').oninput=e=>{S.iq=e.target.value;renderItem()};
+  $('#igrid').onclick=e=>{const b=e.target.closest('.itl');if(b)location.hash='item-'+b.dataset.s};
+  addEventListener('hashchange',route);
+  route();
+}
+boot();
+})();
+</script>
